@@ -1,0 +1,13 @@
+:root {
+  --sb-background: #0B101B;
+  --sb-secondary-background: #111827;
+  --sb-card: #151E2E;
+  --sb-primary: #3478F6;
+  --sb-secondary: #22D3EE;
+  --sb-text: #F8FAFC;
+  --sb-text-secondary: #98A6BB;
+  --sb-positive: #22C55E;
+  --sb-warning: #F59E0B;
+  --sb-error: #EF4444;
+  --sb-border: #263140;
+}

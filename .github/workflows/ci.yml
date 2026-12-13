@@ -1,0 +1,49 @@
+name: SuperBench verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.9-alpine
+        env:
+          POSTGRES_USER: superbench
+          POSTGRES_DB: superbench
+          POSTGRES_PASSWORD: isolated_ci_fixture
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      DATABASE_URL: postgresql+psycopg://superbench:isolated_ci_fixture@localhost:5432/superbench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "24", cache: npm}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r backend/requirements.txt
+      - run: npm ci
+      - run: python -m pytest -q tests/test_api.py
+      - run: alembic upgrade head && alembic downgrade base && alembic upgrade head
+      - run: python -m backend.seed --demo
+      - run: python -m scripts.contracts && git diff --exit-code -- schemas
+      - run: npm run build:wasm && git diff --exit-code -- public/integer.wasm
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          uvicorn backend.main:app --port 8100 --no-access-log > /tmp/api.log 2>&1 &
+          npm start > /tmp/web.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://localhost:3000/api/v1/status && break; sleep 1; done
+          npm run test:e2e
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "24"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: npm audit --omit=dev --audit-level=high
+      - run: pip install pip-audit && pip-audit -r backend/requirements.txt

@@ -1,0 +1,22 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "visibility": {
+      "default": "private",
+      "enum": [
+        "private",
+        "unlisted",
+        "public"
+      ],
+      "title": "Visibility",
+      "type": "string"
+    },
+    "publish_consent": {
+      "default": false,
+      "title": "Publish Consent",
+      "type": "boolean"
+    }
+  },
+  "title": "Visibility",
+  "type": "object"
+}

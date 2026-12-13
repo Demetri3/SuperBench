@@ -1,0 +1,52 @@
+name: superbench
+x-api: &api
+  image: superbench-api:local
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://superbench:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres/superbench
+    REDIS_URL: redis://redis:6379/0
+    RATE_LIMIT_SALT: ${RATE_LIMIT_SALT:?Set a random RATE_LIMIT_SALT in .env}
+  volumes: [appdata:/data]
+services:
+  postgres:
+    image: postgres:17.9-alpine
+    environment:
+      POSTGRES_DB: superbench
+      POSTGRES_USER: superbench
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U superbench"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  redis:
+    image: redis:8.2.2-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+  migrate:
+    <<: *api
+    depends_on: {postgres: {condition: service_healthy}}
+    command: ["sh", "-ec", 'alembic upgrade head && python -m backend.seed && if [ "$$SEED_DEMO" = "true" ] && [ "$$APP_ENV" = "development" ]; then python -m backend.seed --demo; fi']
+  api:
+    <<: *api
+    build: {context: ., dockerfile: Dockerfile.api}
+    depends_on: {migrate: {condition: service_completed_successfully}, redis: {condition: service_started}}
+  worker:
+    <<: *api
+    command: ["python", "-m", "backend.maintenance", "--loop"]
+    depends_on: {migrate: {condition: service_completed_successfully}}
+  web:
+    build: {context: ., dockerfile: Dockerfile.web}
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
+    depends_on: [api]
+  tls:
+    profiles: ["https"]
+    image: caddy:2.10.2-alpine
+    environment: {SUPERBENCH_DOMAIN: "${SUPERBENCH_DOMAIN:-localhost}"}
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "certificates:/data"]
+    ports: ["80:80", "443:443"]
+    depends_on: [web]
+volumes:
+  database: {}
+  appdata: {}
+  certificates: {}

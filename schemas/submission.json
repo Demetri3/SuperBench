@@ -1,0 +1,187 @@
+{
+  "$defs": {
+    "Configuration": {
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "maxProperties": 46,
+          "title": "Fields",
+          "type": "object"
+        },
+        "provenance": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Provenance",
+          "type": "object"
+        }
+      },
+      "required": [
+        "fields"
+      ],
+      "title": "Configuration",
+      "type": "object"
+    },
+    "Environment": {
+      "additionalProperties": false,
+      "properties": {
+        "duration_ms": {
+          "exclusiveMinimum": 0,
+          "maximum": 3600000,
+          "title": "Duration Ms",
+          "type": "number"
+        },
+        "interrupted": {
+          "default": false,
+          "title": "Interrupted",
+          "type": "boolean"
+        },
+        "client": {
+          "maxLength": 100,
+          "title": "Client",
+          "type": "string"
+        },
+        "graphics_api": {
+          "default": "None",
+          "enum": [
+            "WebGL 2",
+            "WebGPU",
+            "None"
+          ],
+          "title": "Graphics Api",
+          "type": "string"
+        },
+        "resolution": {
+          "default": "N/A",
+          "enum": [
+            "640 \u00d7 360",
+            "N/A"
+          ],
+          "title": "Resolution",
+          "type": "string"
+        },
+        "rendering": {
+          "default": "Unknown",
+          "enum": [
+            "Unknown",
+            "Software",
+            "Hardware"
+          ],
+          "title": "Rendering",
+          "type": "string"
+        },
+        "workers": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Workers",
+          "type": "integer"
+        },
+        "frame_times_ms": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 960,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frame Times Ms"
+        },
+        "endpoint": {
+          "anyOf": [
+            {
+              "const": "Same-origin SuperBench network endpoint",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Endpoint"
+        },
+        "request_times_ms": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 150,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request Times Ms"
+        }
+      },
+      "required": [
+        "duration_ms",
+        "client"
+      ],
+      "title": "Environment",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "session_id": {
+      "maxLength": 64,
+      "minLength": 16,
+      "title": "Session Id",
+      "type": "string"
+    },
+    "configuration": {
+      "$ref": "#/$defs/Configuration"
+    },
+    "version_id": {
+      "maxLength": 64,
+      "title": "Version Id",
+      "type": "string"
+    },
+    "passes": {
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 30,
+      "minItems": 3,
+      "title": "Passes",
+      "type": "array"
+    },
+    "environment": {
+      "$ref": "#/$defs/Environment"
+    },
+    "upload_consent": {
+      "const": true,
+      "title": "Upload Consent",
+      "type": "boolean"
+    },
+    "execution_consent": {
+      "const": true,
+      "title": "Execution Consent",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "session_id",
+    "configuration",
+    "version_id",
+    "passes",
+    "environment",
+    "upload_consent",
+    "execution_consent"
+  ],
+  "title": "Submission",
+  "type": "object"
+}

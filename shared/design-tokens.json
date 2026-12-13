@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "colors": {
+    "background": "#0B101B", "secondaryBackground": "#111827",
+    "card": "#151E2E", "primary": "#3478F6", "secondary": "#22D3EE",
+    "text": "#F8FAFC", "textSecondary": "#98A6BB", "positive": "#22C55E",
+    "warning": "#F59E0B", "error": "#EF4444", "border": "#263140"
+  },
+  "type": {"body": "Inter", "metrics": "JetBrains Mono"},
+  "spacing": [4, 8, 16, 24, 32, 40, 48, 64],
+  "radii": {"control": 5, "card": 8, "dialog": 12},
+  "motion": {"interactionMs": 140, "reducedMotionMs": 0}
+}

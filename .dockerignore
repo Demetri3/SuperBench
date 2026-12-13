@@ -1,0 +1,13 @@
+.git
+.next
+node_modules
+.venv
+.env
+.local
+*.db*
+*.tsbuildinfo
+__pycache__
+**/__pycache__
+.pytest_cache
+test-results
+backups

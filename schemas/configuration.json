@@ -1,0 +1,25 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "fields": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "maxProperties": 46,
+      "title": "Fields",
+      "type": "object"
+    },
+    "provenance": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Provenance",
+      "type": "object"
+    }
+  },
+  "required": [
+    "fields"
+  ],
+  "title": "Configuration",
+  "type": "object"
+}

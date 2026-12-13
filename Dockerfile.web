@@ -1,0 +1,16 @@
+# syntax=docker/dockerfile:1
+FROM node:24.11.1-bookworm-slim AS build
+ENV NEXT_TELEMETRY_DISABLED=1 API_INTERNAL_URL=http://api:8100
+WORKDIR /work
+RUN --mount=type=bind,source=.,target=/source \
+    cp -a /source/. . && npm ci && npm run build && \
+    mkdir -p /out/.next && cp -a .next/standalone/. /out/ && \
+    cp -a .next/static /out/.next/static && cp -a public /out/public && \
+    npm cache clean --force && rm -rf /work/node_modules /work/.next
+FROM node:24.11.1-bookworm-slim
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
+WORKDIR /app
+COPY --from=build --chown=node:node /out/ ./
+USER node
+EXPOSE 3000
+CMD ["node","server.js"]
