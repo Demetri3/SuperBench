@@ -111,6 +111,6 @@ Set `CHROMIUM_PATH` if you use a system Chromium executable. The API tests use a
 
 ## Copyright and third-party notices
 
-Copyright © 2026 Dion Demetrius ([@Demetri3](https://github.com/Demetri3)). The original SuperBench project is licensed under the [GNU General Public License, version 3](LICENSE).
+Copyright © 2026 ([@Demetri3](https://github.com/Demetri3)). The original SuperBench project is licensed under the [GNU General Public License, version 3](LICENSE).
 
 Third-party components retain their respective licenses and notices. The bundled Swagger UI distribution includes its [Apache 2.0 license](public/api-docs/LICENSE) and [copyright notices](public/api-docs/NOTICE). Hardware and software product names identify the products being compared. Their trademarks belong to their respective owners.
