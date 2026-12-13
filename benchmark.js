@@ -21,6 +21,7 @@ let current = "cpu-int-v1";
 
 const menu = document.querySelector(".menu");
 function toggleMenu(open) {
+  if (menu.getAttribute("aria-expanded") === String(open)) return;
   get("nav-links").classList.toggle("open", open);
   menu.setAttribute("aria-expanded", String(open));
   menu
