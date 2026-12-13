@@ -67,6 +67,7 @@ export const fields = {
   display: "Screen resolution",
   refresh: "Refresh rate",
   browser: "Browser",
+  model: "Device model",
 };
 export const service = "https://superbench-community.shinygrain16.chatgpt.site";
 export const median = (values) => [...values].sort((a, b) => a - b)[1];

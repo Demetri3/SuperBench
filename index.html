@@ -43,6 +43,9 @@
 
     <main id="main">
       <section class="hero" aria-labelledby="tagline">
+        <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+        <canvas id="signal" aria-hidden="true" hidden></canvas>
+        <button id="motion-toggle" hidden type="button">Pause motion</button>
         <div class="wrap hero-layout">
           <div class="intro">
             <div class="eyebrow">
@@ -174,7 +177,8 @@
         </p>
         <div class="specs" id="specs"></div>
         <div class="actions">
-          <button id="save-device">Download report</button
+          <button id="save-private">Save to account</button
+          ><button id="save-device">Download report</button
           ><button id="clear-device">Clear details</button
           ><button id="pixel-test">Screen color test</button>
         </div>

@@ -13,6 +13,14 @@ Run CPU, GPU and memory workloads, scan a device with permission, inspect displa
 
 The advisor uses local rules. It does not call an AI provider, upload your answers or capture files, change settings or add estimated FPS to rankings. The device report is separately available for optional publication. **Reset answers** clears the questionnaire and can repopulate the OS from the report. Use **Clear captures** and **Clear details** separately.
 
+## Motion and apps
+
+The animated terrain and scroll reveals pause automatically during tests. Choose **Pause motion** in the hero to turn motion off in this tab, or use the system reduced-motion setting.
+
+The [Windows and Android test clients](https://github.com/Demetri3/SuperBench/tree/main/native/apps) share these workloads. Measurements come from the platform WebView. Device fields can also come from supported operating system APIs. These labels indicate the source claimed by the client.
+
+Choose **Save to account** to store a private device independently of a benchmark. Pick the correct device class and select fields, review the transfer, then sign in and confirm on Community. You can remove profiles in My account. Published results retain their own details until separately deleted. **Delete all my SuperBench data** clears the private profiles, public entries and handle on Community.
+
 ## Publish and compare
 
 1. Run a benchmark and choose **Publish result**. A spread above 20% makes a run ineligible. Repeat under more consistent conditions.

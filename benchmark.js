@@ -1,3 +1,4 @@
+import { initMotion } from "./motion.js";
 import { initAdvisor } from "./advisor.js";
 import { workloads, median, fields, spread } from "./workloads.js";
 import {
@@ -128,6 +129,7 @@ function stop() {
   clearTimeout(active.timeout);
   active.worker.terminate();
   active = undefined;
+  document.dispatchEvent(new CustomEvent("measurement", { detail: false }));
 }
 function finish(message, sample) {
   stop();
@@ -268,6 +270,7 @@ form.onsubmit = (event) => {
     finish("This browser could not start the worker.");
     return;
   }
+  document.dispatchEvent(new CustomEvent("measurement", { detail: true }));
   active = {
     worker,
     timeout: setTimeout(
@@ -440,3 +443,5 @@ const refreshAdvisor = initAdvisor(report, inputs, download);
 get("specs").addEventListener("input", refreshAdvisor);
 get("account").onclick = showAccount;
 initCommunity(report, () => active !== undefined, results);
+
+initMotion();

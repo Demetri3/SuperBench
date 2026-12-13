@@ -284,7 +284,7 @@ async function who() {
   return account;
 }
 function signIn(draft) {
-  dialog("Sign in to publish");
+  dialog("Sign in to SuperBench");
   content.append(
     element(
       "p",
@@ -295,13 +295,13 @@ function signIn(draft) {
     try {
       sessionStorage.setItem(storageKey, JSON.stringify(draft));
     } catch {
-      status("Allow session storage to keep your result during sign-in.");
+      status("Allow session storage to keep your selection during sign-in.");
       return;
     }
     content.append(
       element(
         "p",
-        "The selected run stays in this tab while you sign in. You’ll confirm publication afterward.",
+        "The selected data stays in this tab while you sign in. You’ll review it before saving or publishing.",
       ),
     );
   }
@@ -309,13 +309,27 @@ function signIn(draft) {
     link("Sign in with ChatGPT", service + "/signin-with-chatgpt?return_to=/"),
   );
 }
+function profileDetails(item) {
+  const block = element("details");
+  block.append(
+    element(
+      "summary",
+      item.category + " · " + new Date(item.created).toLocaleDateString(),
+    ),
+  );
+  for (const [key, info] of Object.entries(item.specs))
+    block.append(
+      element("p", fields[key] + " · " + info.value + " (" + info.source + ")"),
+    );
+  return block;
+}
 export async function showAccount() {
   if (!hosted) {
     dialog("Sign in to SuperBench");
     content.append(
       element(
         "p",
-        "Sign in with ChatGPT on SuperBench Community to post and manage your public results. This opens a new tab so you can keep your current measurements.",
+        "Sign in with ChatGPT on SuperBench Community to manage private devices and public results. This opens a new tab so you can keep your current measurements.",
       ),
     );
     const sign = link(
@@ -333,6 +347,35 @@ export async function showAccount() {
     get("community-title").textContent = account.handle
       ? "@" + account.handle
       : "My account";
+    content.append(element("h3", "Private devices"));
+    if (!account.devices?.length)
+      content.append(
+        element(
+          "p",
+          "No saved devices yet. Choose Save to account in your device report.",
+        ),
+      );
+    for (const item of account.devices || []) {
+      const row = element("div", "", "entry");
+      row.append(
+        profileDetails(item),
+        button("Remove", async () => {
+          if (
+            !confirm(
+              "Remove this private device? Published results keep their own copy of shared details.",
+            )
+          )
+            return;
+          try {
+            await api("device/" + item.id, "DELETE");
+            await showAccount();
+          } catch (e) {
+            status(e.message);
+          }
+        }),
+      );
+      content.append(row);
+    }
     content.append(
       element(
         "p",
@@ -355,6 +398,7 @@ export async function showAccount() {
             " · " +
             entry.category,
         ),
+        profileDetails(entry),
         button("Delete", async () => {
           if (!confirm("Delete this public result?")) return;
           try {
@@ -371,14 +415,14 @@ export async function showAccount() {
     content.append(
       link("Sign out", "/signout-with-chatgpt?return_to=/", "button"),
     );
-    if (account.handle)
+    if (account.handle || account.devices?.length)
       content.append(
         button(
-          "Remove all public results and handle",
+          "Delete all my SuperBench data",
           async () => {
             if (
               !confirm(
-                "Permanently remove your SuperBench Community handle and every published result?",
+                "Permanently remove your SuperBench Community handle, private devices and every published result?",
               )
             )
               return;
@@ -401,14 +445,16 @@ export async function showAccount() {
 function validDraft(data) {
   return (
     data &&
-    Object.hasOwn(workloads, data.workload) &&
-    Array.isArray(data.passes) &&
-    data.passes.length === 3 &&
-    data.passes.every((n) => Number.isFinite(n) && n > 0 && n <= 1e10) &&
-    spread(data.passes) <= 0.2 &&
-    Number.isFinite(data.duration_ms) &&
-    data.duration_ms > 0 &&
-    data.duration_ms <= 90000 &&
+    ((data.kind === "device" && !data.workload) ||
+      (!data.kind &&
+        Object.hasOwn(workloads, data.workload) &&
+        Array.isArray(data.passes) &&
+        data.passes.length === 3 &&
+        data.passes.every((n) => Number.isFinite(n) && n > 0 && n <= 1e10) &&
+        spread(data.passes) <= 0.2 &&
+        Number.isFinite(data.duration_ms) &&
+        data.duration_ms > 0 &&
+        data.duration_ms <= 90000)) &&
     categories.includes(data.category) &&
     data.specs &&
     Object.entries(data.specs).every(
@@ -416,23 +462,44 @@ function validDraft(data) {
         Object.hasOwn(fields, key) &&
         typeof item?.value === "string" &&
         item.value.length <= 90 &&
-        ["Browser-reported", "Estimated", "User-entered"].includes(item.source),
+        [
+          "Browser-reported",
+          "Estimated",
+          "User-entered",
+          "Native-reported",
+        ].includes(item.source),
     )
   );
 }
 function review(draft) {
   const posting = hosted && account;
-  dialog(posting ? "Review public result" : "Share this result");
-  const [, title, unit] = workloads[draft.workload];
-  content.append(
-    element("p", title + " · " + format(median(draft.passes)) + " " + unit),
+  const privateDevice = draft.kind === "device";
+  dialog(
+    privateDevice
+      ? "Save private device"
+      : posting
+        ? "Review public result"
+        : "Share this result",
   );
+  if (privateDevice)
+    content.append(
+      element(
+        "p",
+        "Only you can see this saved profile. Publishing a score is a separate action.",
+      ),
+    );
+  else {
+    const [, title, unit] = workloads[draft.workload];
+    content.append(
+      element("p", title + " · " + format(median(draft.passes)) + " " + unit),
+    );
+  }
   const category = element("select");
   for (const name of categories) category.append(categoryOption(name));
   category.value = draft.category;
   content.append(field("Device class", category));
   const handle = element("input");
-  if (posting) {
+  if (posting && !privateDevice) {
     handle.value = account.handle;
     handle.disabled = Boolean(account.handle);
     handle.maxLength = 24;
@@ -465,6 +532,13 @@ function review(draft) {
           value: draft.specs[key].value,
           source: draft.specs[key].source,
         };
+    if (privateDevice)
+      return {
+        kind: "device",
+        category: category.value,
+        specs,
+        ...(posting ? { save: true } : {}),
+      };
     const data = {
       workload: draft.workload,
       passes: draft.passes,
@@ -485,16 +559,26 @@ function review(draft) {
   const note = element(
     "label",
     posting
-      ? "I approve publishing this result and the selected details under my public handle."
+      ? privateDevice
+        ? "I approve saving the selected details privately on my account."
+        : "I approve publishing this result and the selected details under my public handle."
       : "I approve transferring this selection to SuperBench Community for sign-in and review.",
     "consent",
   );
   note.prepend(check);
   const submit = button(
-    posting ? "Publish publicly" : "Continue to community",
+    posting
+      ? privateDevice
+        ? "Save privately"
+        : "Publish publicly"
+      : "Continue to community",
     async () => {
       if (!check.checked) return;
       const data = payload();
+      if (privateDevice && !Object.keys(data.specs).length) {
+        status("Select at least one field to save.");
+        return;
+      }
       if (!hosted) {
         const target = link(
           "Continue",
@@ -504,12 +588,30 @@ function review(draft) {
         target.rel = "noopener noreferrer";
         target.click();
         status(
-          "Complete sign-in and publication in the community tab. Return here and refresh rankings to compare.",
+          privateDevice
+            ? "Complete sign-in and review your private profile in the community tab."
+            : "Complete sign-in and publication in the community tab. Return here and refresh rankings to compare.",
         );
         return;
       }
       if (!posting)
         return signIn({ ...data, include: Object.keys(data.specs) });
+      if (privateDevice) {
+        submit.disabled = true;
+        try {
+          if (!(await api("device", "POST", data)))
+            return signIn({
+              kind: "device",
+              specs: data.specs,
+              category: data.category,
+            });
+          await showAccount();
+        } catch (e) {
+          status(e.message);
+          submit.disabled = false;
+        }
+        return;
+      }
       if (!/^[a-z][a-z0-9_]{2,23}$/i.test(data.handle)) {
         status(
           "Start with a letter and use 3–24 letters, digits or underscores.",
@@ -559,6 +661,15 @@ export async function initCommunity(report, isMeasuring, runs) {
   localRuns = runs;
   document.addEventListener("result-added", showLocalOptions);
   deviceReport = report;
+  get("save-private").onclick = () => {
+    const specs = report();
+    if (!Object.keys(specs).length) {
+      dialog("Device report");
+      status("Enter at least one detail or approve a local device scan first.");
+      return;
+    }
+    review({ kind: "device", category: boardDevice.value, specs });
+  };
   measuring = isMeasuring;
   for (const [id, [group, title]] of Object.entries(workloads))
     boardTest.append(new Option(group + " · " + title, id));
@@ -597,6 +708,10 @@ export async function initCommunity(report, isMeasuring, runs) {
     } else draft = JSON.parse(sessionStorage.getItem(storageKey));
     sessionStorage.removeItem(storageKey);
     await who();
+    if (location.hash === "#account" && !draft) {
+      history.replaceState(null, "", location.pathname);
+      await showAccount();
+    }
     if (validDraft(draft)) {
       draft.include = Object.keys(draft.specs);
       if (account) review(draft);
