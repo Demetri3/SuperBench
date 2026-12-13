@@ -1,5 +1,7 @@
 # Native integration
 
+The [Windows 11 and Android test apps](../native/apps/README.md) connect to the deployed Community site in the system browser for private profile saves and optional public rankings. The pairing protocol below describes the separate FastAPI reference implementation.
+
 The version 1 REST and JSON contracts are checked in under `schemas/`. Interactive documentation is served at `/api/v1/docs`. All write requests require `X-SuperBench-Client: 1`. Remote integrations use HTTPS. Native clients use a bearer session delivered through explicit account pairing.
 
 ## Reference client

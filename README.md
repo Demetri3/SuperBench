@@ -68,7 +68,7 @@ The Python reference client demonstrates local native measurement, account pairi
 python3 native/reference_client.py --server http://localhost:3000
 ```
 
-Pass `--configuration path/to/device.json` to use a profile exported from **My devices**. Signed desktop and mobile apps, including an Android APK, remain pending. See the [native integration guide](docs/NATIVE.md).
+Pass `--configuration path/to/device.json` to use a profile exported from **My devices**. Windows 11 x64 and Android test apps use local device scans, browser workloads and the separate SuperBench Community account service. See [build instructions and usage](native/apps/README.md). See the [native integration guide](docs/NATIVE.md).
 
 ## Source map
 

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 40">
+  <defs><linearGradient id="electric" x2=".6" y2="1"><stop stop-color="#83f6ff"/><stop offset="1" stop-color="#389aff"/></linearGradient></defs>
+  <path fill="url(#electric)" d="M17 2h15L21 15h14L7 39l9-17H2z"/>
+  <path fill="#a1f9ff" d="M17 2h15L2 22z"/>
+</svg>

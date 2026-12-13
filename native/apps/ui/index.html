@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; base-uri 'none'; form-action 'none'"
+    />
+    <title>SuperBench</title>
+    <!--css-->
+  </head>
+  <body>
+    <!--sprite-->
+    <header>
+      <div class="brand"><!--logo-->SuperBench</div>
+      <button class="outline" id="account">
+        Account <svg><use href="#ArrowUpRight" /></svg>
+      </button>
+    </header>
+    <main>
+      <section id="home">
+        <div class="hero">
+          <div class="tag"><i></i><span id="platform">Local session</span></div>
+          <h1>Know your<br /><em>performance.</em></h1>
+          <button class="outline" id="quick-scan">
+            <svg><use href="#Monitor" /></svg><span>Scan my device</span>
+          </button>
+        </div>
+        <div class="panel">
+          <div class="row">
+            <h2>Run a benchmark</h2>
+            <svg><use href="#Activity" /></svg>
+          </div>
+          <div class="tabs" id="types">
+            <button data-type="CPU">
+              <svg><use href="#Cpu" /></svg>CPU
+            </button>
+            <button data-type="GPU">
+              <svg><use href="#Gpu" /></svg>GPU
+            </button>
+            <button data-type="Memory">
+              <svg><use href="#MemoryStick" /></svg>Memory
+            </button>
+          </div>
+          <label>Workload<select id="workload"></select></label>
+          <p id="info"></p>
+          <div class="row facts">
+            <span>1 warm-up</span><span>3 passes</span><span id="units"></span>
+          </div>
+          <button class="primary full" id="run">
+            <svg><use href="#Zap" /></svg>Run benchmark
+          </button>
+        </div>
+        <p class="privacy">
+          <svg><use href="#LockKeyhole" /></svg>Measurements stay local until
+          you share.
+        </p>
+      </section>
+      <section id="device" hidden>
+        <div class="tag">Local profile</div>
+        <h1>My device</h1>
+        <p>
+          Review or edit your setup. Leave unknown fields empty. Never enter
+          serial numbers or personal information.
+        </p>
+        <div class="controls">
+          <button class="primary" id="scan">Scan my device</button
+          ><button class="outline" id="clear">Clear</button>
+        </div>
+        <p id="scan-status" role="status"></p>
+        <div class="panel">
+          <label>Device class<select id="category"></select></label>
+          <div class="grid" id="specs"></div>
+          <button id="save" class="primary full">
+            Save to account <svg><use href="#ArrowUpRight" /></svg>
+          </button>
+          <p>Private by default. Sign in and confirm in your browser.</p>
+        </div>
+      </section>
+      <section id="results" hidden>
+        <div class="tag">This session</div>
+        <h1>My scores</h1>
+        <p>
+          Compare medians within the same test. Closing the app clears unsaved
+          data.
+        </p>
+        <div class="controls">
+          <button class="outline" id="rankings">
+            Public rankings <svg><use href="#ArrowUpRight" /></svg></button
+          ><button class="outline" id="erase">Clear runs</button>
+        </div>
+        <div id="runs"></div>
+        <p id="empty">
+          No scores yet. Run a benchmark to see your first score.
+        </p>
+      </section>
+    </main>
+    <nav aria-label="App">
+      <button data-page="home">
+        <svg><use href="#Gauge" /></svg>Benchmark
+      </button>
+      <button data-page="device">
+        <svg><use href="#Monitor" /></svg>My device
+      </button>
+      <button data-page="results">
+        <svg><use href="#ChartNoAxesColumn" /></svg>Scores
+      </button>
+    </nav>
+    <dialog id="modal" aria-labelledby="heading">
+      <div class="row">
+        <h2 id="heading"></h2>
+        <button id="close" aria-label="Close">
+          <svg><use href="#X" /></svg>
+        </button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <!--js-->
+  </body>
+</html>
