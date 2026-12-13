@@ -1366,3 +1366,224 @@ nav {
 #records p {
   font-size: 14px;
 }
+
+/* Performance advisor and game requirements */
+.inline-link,
+.assist > p a {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #64ccff66;
+}
+.assist-panel {
+  margin-top: 28px;
+  padding: clamp(18px, 3vw, 34px);
+  background: linear-gradient(125deg, #0e1929, var(--panel) 62%);
+  border: 1px solid #26394f;
+  border-radius: 16px;
+}
+.assist-panel p,
+#ad-plan p {
+  font-size: 14px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.assist .text-action {
+  margin-top: 0;
+  max-width: 100%;
+}
+.assist .actions {
+  margin-top: 22px;
+  gap: 22px;
+}
+.questions,
+.game-top,
+.frame-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 24px;
+}
+.questions select,
+.questions input,
+.game-top select {
+  min-height: 48px;
+}
+#advisor select,
+#game-choice {
+  background-color: #070e19;
+}
+#advisor .field input {
+  background: #070e19;
+}
+#advisor .field {
+  color: #ccd8ea;
+}
+#ad-plan {
+  margin-top: 36px;
+  scroll-margin-top: 26px;
+}
+#ad-steps {
+  padding: 0;
+  margin-top: 22px;
+  list-style: none;
+  counter-reset: plan;
+}
+#ad-steps li {
+  padding: 24px 0 24px 58px;
+  position: relative;
+  border-top: 1px solid var(--line);
+  counter-increment: plan;
+}
+#ad-steps li::before {
+  content: counter(plan, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 23px;
+  background: #122437;
+  border: 1px solid #285376;
+  padding: 8px;
+  color: var(--cyan);
+  border-radius: 9px;
+  font: 15px var(--mono);
+}
+#ad-steps h4 {
+  margin: 0;
+  font-size: 18px;
+}
+#ad-steps p:last-child {
+  color: #dce8fa;
+}
+#ad-retest,
+.estimate {
+  padding: 18px 20px;
+  background: #0a2337;
+  border-radius: 12px;
+  border-left: 3px solid var(--blue);
+}
+#frametimes summary {
+  padding: 0;
+}
+#frametimes textarea {
+  font: 14px/1.6 var(--mono);
+  padding: 12px;
+  resize: vertical;
+  color: var(--text);
+  background: #070e19;
+  border-radius: 8px;
+  border: 1px solid #34465e;
+  width: 100%;
+  min-width: 0;
+}
+.frame-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 12px;
+}
+.frame-grid > div {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  background: #060e19;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.frame-grid strong {
+  color: var(--text);
+  font: 15px var(--mono);
+}
+.frame-grid small {
+  font: 14px var(--mono);
+}
+#frame-output:not(:empty) {
+  margin-top: 18px;
+  border-block: 1px solid #324059;
+  padding: 12px 0 22px;
+}
+.game-top {
+  margin-top: 0;
+  gap: 28px;
+}
+.game-top .eyebrow {
+  margin: 0;
+  font-size: 11px;
+}
+#game-specs {
+  margin: 6px 0;
+}
+.estimate {
+  margin: 24px 0 12px;
+}
+.estimate h3 {
+  font-size: 19px;
+  color: var(--cyan);
+}
+.tier {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr 0.56fr;
+  gap: 16px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 20px 12px;
+  font-size: 14px;
+}
+.tier span {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.tier.selected {
+  background: #133443;
+  border-radius: 9px;
+}
+.assist .met {
+  color: #71eabc;
+}
+.assist .worse {
+  color: #ffc777;
+}
+#game-source {
+  margin-top: 14px;
+}
+#game-notes {
+  margin-top: 22px;
+  color: #dde9ff;
+}
+@media (max-width: 850px) {
+  .tier {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .game-top {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .questions {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .assist .actions {
+    gap: 16px;
+  }
+
+  #ad-steps li {
+    padding-left: 0;
+  }
+  #ad-steps h4 {
+    margin-left: 46px;
+    min-height: 32px;
+  }
+  .assist button {
+    white-space: normal;
+  }
+}
+@media (max-width: 540px) {
+  .tier {
+    grid-template-columns: 1fr;
+    padding: 16px 10px;
+  }
+  .tier > div {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+  }
+}

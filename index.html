@@ -24,10 +24,10 @@
         <nav id="nav-links" aria-label="Main">
           <a href="#benchmarks">Benchmarks</a>
           <a href="#device">My device</a>
+          <a href="#optimize">Optimize</a>
+          <a href="#games">Games</a>
           <a href="#rankings">Rankings</a>
           <a href="#results">Results<span id="count" hidden></span></a>
-          <a href="#how">How it works</a>
-          <a href="#faq">FAQ</a>
         </nav>
         <button class="primary small" id="account">Sign in</button>
         <button
@@ -53,7 +53,10 @@
             </h1>
             <p>
               Benchmark your CPU, GPU, and memory in your browser. Compare your
-              results with the community.
+              results with the community,
+              <a class="inline-link" href="#games">check game requirements</a>
+              and
+              <a class="inline-link" href="#optimize">improve frame pacing</a>.
             </p>
             <div class="actions">
               <button class="primary" data-start>
@@ -165,7 +168,9 @@
         </div>
         <p>
           Enter the details you know or approve a local scan. Check estimates
-          before sharing. Leave unknown fields blank.
+          before sharing. Leave unknown fields blank. For the
+          <a class="inline-link" href="#games">game checker</a>, enter desktop
+          CPU, GPU, RAM in GB and Windows version.
         </p>
         <div class="specs" id="specs"></div>
         <div class="actions">
@@ -175,6 +180,230 @@
         </div>
       </section>
 
+      <section
+        class="wrap block assist"
+        id="optimize"
+        aria-labelledby="opt-title"
+      >
+        <div class="eyebrow">
+          <svg class="icon"><use href="./icons.svg#SlidersHorizontal" /></svg
+          >Performance advisor
+        </div>
+        <h2 id="opt-title">Smooth out the stutter.</h2>
+        <p>
+          Find the first change to try for steadier frame pacing and better 1%
+          lows. Your answers stay in this tab. SuperBench never changes your
+          settings.
+        </p>
+        <form method="dialog" id="advisor" autocomplete="off">
+          <div class="assist-panel">
+            <div class="row">
+              <h3>Your setup</h3>
+              <a class="text-action" href="#device"
+                >Edit device report
+                <svg class="icon" aria-hidden="true">
+                  <use href="./icons.svg#ArrowUpRight" /></svg
+              ></a>
+            </div>
+            <p id="device-line"></p>
+            <div class="questions">
+              <label class="field"
+                >Operating system<select name="os" id="ad-os" required>
+                  <option value="">Select your OS</option>
+                </select></label
+              >
+              <label class="field"
+                >Device type<select name="device" id="ad-device" required>
+                  <option value="">Select your device</option>
+                  <option value="desktop">Desktop / workstation</option>
+                  <option value="laptop">Laptop</option>
+                  <option value="handheld">Handheld / phone / tablet</option>
+                  <option value="other">Other</option>
+                </select></label
+              >
+              <label class="field"
+                >Where does it happen?<select name="app" required>
+                  <option value="">Choose a workload</option>
+                  <option value="game">Games</option>
+                  <option value="video">Video editing / playback</option>
+                  <option value="3d">3D modeling / CAD</option>
+                  <option value="general">Everyday apps / desktop</option>
+                </select></label
+              >
+              <label class="field"
+                >What do you notice?<select name="symptom" required>
+                  <option value="">Choose the closest symptom</option>
+                  <option value="random">Brief, unpredictable hitches</option>
+                  <option value="periodic">
+                    Regular pauses or uneven motion
+                  </option>
+                  <option value="first">
+                    Stutter on first use or scene load
+                  </option>
+                  <option value="warm">Slowdowns after a few minutes</option>
+                  <option value="slow">Consistently low frame rate</option>
+                  <option value="network">Lag only when online</option>
+                </select></label
+              >
+              <label class="field"
+                >How reliable is it?<select name="stability" required>
+                  <option value="">Choose a reliability pattern</option>
+                  <option value="stable">Stable apart from slowdowns</option>
+                  <option value="update">Worse after an update</option>
+                  <option value="fade">Runs hot or slows as it warms</option>
+                  <option value="crash">Apps freeze or crash</option>
+                  <option value="shutdown">
+                    Restarts, shuts down or warns of heat
+                  </option>
+                </select></label
+              >
+              <label class="field"
+                >What peaks during a dip?<select name="clue">
+                  <option value="unknown">I’m not sure</option>
+                  <option value="cpu">CPU / one busy core</option>
+                  <option value="gpu">Graphics utilization</option>
+                  <option value="memory">RAM or video memory</option>
+                  <option value="disk">Disk activity</option>
+                </select></label
+              >
+              <label class="field"
+                >Display sync<select name="sync">
+                  <option value="unknown">I’m not sure</option>
+                  <option value="fixed">Fixed refresh rate</option>
+                  <option value="vrr">
+                    Variable refresh / FreeSync / G-SYNC
+                  </option>
+                </select></label
+              >
+              <label class="field"
+                >Target FPS (optional)<input
+                  type="number"
+                  name="target"
+                  id="ad-target"
+                  min="1"
+                  max="1000"
+                  step="0.01"
+                  inputmode="decimal"
+                  placeholder="e.g. 60 or 144"
+              /></label>
+            </div>
+            <div class="actions">
+              <button type="submit" class="primary">
+                Build my plan
+                <svg class="icon">
+                  <use href="./icons.svg#ArrowRight" />
+                </svg></button
+              ><button type="reset" class="text-action">Reset answers</button>
+            </div>
+          </div>
+          <div id="ad-plan" hidden tabindex="-1">
+            <div class="row">
+              <h3 id="ad-heading"></h3>
+              <button type="button" id="ad-export" class="text-action">
+                Download plan
+                <svg class="icon"><use href="./icons.svg#Download" /></svg>
+              </button>
+            </div>
+            <p id="ad-summary"></p>
+            <ol id="ad-steps"></ol>
+            <p id="ad-retest"></p>
+          </div>
+        </form>
+        <details class="assist-panel" id="frametimes">
+          <summary>Compare 1% lows before and after</summary>
+          <p>
+            Use the same scene, settings and capture tool. Paste one frame-time
+            column per run in milliseconds, without headings. Separate values
+            with spaces, commas or new lines. Use a decimal point. Aim for at
+            least 1,000 frames per run.
+          </p>
+          <form method="dialog" id="frame-form" autocomplete="off">
+            <div class="questions">
+              <label class="field"
+                >Before (ms)<textarea
+                  name="before"
+                  rows="3"
+                  maxlength="600000"
+                  spellcheck="false"
+                  required
+                ></textarea>
+              </label>
+              <label class="field"
+                >After (ms, optional)<textarea
+                  name="after"
+                  rows="3"
+                  maxlength="600000"
+                  spellcheck="false"
+                ></textarea>
+              </label>
+            </div>
+            <div class="actions">
+              <button type="submit">Analyze frames</button
+              ><button class="text-action" type="reset">Clear captures</button>
+            </div>
+            <div role="status" id="frame-output"></div>
+          </form>
+          <p>
+            1% low FPS uses the mean duration of the slowest 1% of frames. P99
+            is the frame time 99% of frames met or beat. Higher lows and lower
+            P99 indicate smoother delivery. Enter a target FPS above to check
+            missed frame budgets.
+          </p>
+        </details>
+      </section>
+      <section
+        class="wrap block assist"
+        id="games"
+        aria-labelledby="games-title"
+      >
+        <div class="eyebrow">
+          <svg class="icon"><use href="./icons.svg#Gauge" /></svg>Game
+          compatibility
+        </div>
+        <h2 id="games-title">Can I run it?</h2>
+        <p>
+          Check a desktop PC against publisher performance targets. Choose a
+          game, then enter or confirm the exact models in
+          <a href="#device">My device</a>. Try the model suggestions as you
+          type.
+        </p>
+        <div class="assist-panel">
+          <div class="game-top">
+            <label class="field">Game<select id="game-choice"></select></label>
+            <div>
+              <div class="eyebrow">Your device report</div>
+              <p id="game-specs"></p>
+              <a class="text-action" href="#device"
+                >Edit hardware
+                <svg class="icon" aria-hidden="true">
+                  <use href="./icons.svg#ArrowUpRight" /></svg
+              ></a>
+            </div>
+          </div>
+          <div class="estimate" role="status">
+            <h3 id="game-heading"></h3>
+            <p id="game-message"></p>
+          </div>
+          <div id="game-tiers"></div>
+          <p id="game-notes"></p>
+          <p>
+            Check the 64-bit Windows, storage and feature requirements
+            separately. We match exact CPU and GPU names from this title’s
+            published tiers and allow parts listed in higher tiers. Laptop
+            variants, unlisted parts and other operating systems need separate
+            verification. Actual FPS and 1% lows depend on the scene and setup.
+          </p>
+          <a
+            id="game-source"
+            class="text-action"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Publisher requirements
+            <svg class="icon" aria-hidden="true">
+              <use href="./icons.svg#ArrowUpRight" /></svg
+          ></a>
+        </div>
+      </section>
       <section class="wrap block" id="rankings">
         <div class="eyebrow">Public rankings</div>
         <div class="row">
@@ -359,7 +588,8 @@
     <footer class="wrap">
       <a class="brand" href="#top"><img src="./icon.svg" alt="" />SuperBench</a>
       <span>© 2026 <a href="https://github.com/Demetri3">@Demetri3</a></span>
-      <a href="./LICENSE">GPLv3</a>
+      <a href="#how">How it works</a><a href="#faq">FAQ</a
+      ><a href="./LICENSE">GPLv3</a>
       <a href="https://github.com/Demetri3/SuperBench">GitHub</a>
       <a href="#top">Back to top ↑</a>
     </footer>

@@ -6,6 +6,14 @@ The browser edition offers eight workloads and three measured passes per run. Th
 
 These public results are self-reported. Graphics entries describe browser execution, which can use software rendering. The test does not verify an adapter or native game performance. Posted details and device classes are user-selected. Local comparisons show percentage differences relative to the first selected measurement. Every result retains its own three pass values.
 
+### Local advice and game targets
+
+The advisor uses deterministic rules. Reported instability takes priority, followed by symptom-specific checks, workload and utilization, memory pressure, device power and display cadence. A suggested cap is an experiment. It cannot establish a fault or promise an improvement. Treat browser refresh estimates as uncertain. Frame times entered manually do not enter a leaderboard.
+
+For N frame durations in milliseconds, average FPS is 1000 divided by the arithmetic mean. The 1% low uses the same formula on the longest ceil(N / 100) durations. P99 is the ascending sample at one-based rank ceil(0.99 × N). The over-budget rate counts durations strictly greater than 1000 / target FPS. Percentage changes use the before value as denominator. Budget miss rates use percentage points. Avoid mixing scenes, measurement tools, warm-up states or frame generation modes.
+
+The four publisher tables in [games.js](games.js) include links to their original sources, consulted December 13, 2026. A target requires manually entered listed desktop CPU and GPU models, sufficient RAM and a Windows 10 or 11 entry. Each model receives the highest tier naming that model within the selected title. The estimate takes the highest tier supported by all three components, assuming higher-tier parts can meet lower presets. Unlisted variants and browser memory estimates remain unknown. Confirm Windows edition, architecture, build, storage, VRAM, graphics features and other requirements separately. These targets have no bearing on actual measured 1% lows.
+
 The following sections document the broader server-backed research platform. Available workloads and ranking rules differ by edition.
 
 ## Protocol

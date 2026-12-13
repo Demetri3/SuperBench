@@ -1,3 +1,4 @@
+import { initAdvisor } from "./advisor.js";
 import { workloads, median, fields, spread } from "./workloads.js";
 import {
   initCommunity,
@@ -401,6 +402,7 @@ get("allow-scan").onclick = async () => {
         ["ram", "refresh"].includes(key) ? "Estimated" : "Browser-reported",
       );
   }
+  refreshAdvisor();
   scan.close();
   get("device").scrollIntoView();
 };
@@ -411,6 +413,7 @@ get("save-device").onclick = () =>
   });
 get("clear-device").onclick = () => {
   for (const key of Object.keys(fields)) setField(key, "");
+  refreshAdvisor();
 };
 const pixel = get("pixel");
 const colors = ["#000", "#fff", "#f00", "#0f0", "#00f", "#808080"];
@@ -432,5 +435,7 @@ pixel.onclick = (event) => {
 pixel.onclose = () => {
   pixel.firstElementChild.hidden = false;
 };
+const refreshAdvisor = initAdvisor(report, inputs, download);
+get("specs").addEventListener("input", refreshAdvisor);
 get("account").onclick = showAccount;
 initCommunity(report, () => active !== undefined, results);

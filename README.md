@@ -4,6 +4,15 @@
 
 Run CPU, GPU and memory workloads, scan a device with permission, inspect display colors, and compare results. Every run uses a warm-up and three measured passes. Leaving the tab or canceling stops the worker. Download the JSON before closing the tab to keep local measurements.
 
+## Investigate stutter
+
+1. Open [My device](https://demetri3.github.io/SuperBench/#device). Optionally enter your CPU, graphics adapter, memory in GB, OS, driver and refresh rate. You can also start with a consent-based scan. Check estimates manually.
+2. In [Optimize](https://demetri3.github.io/SuperBench/#optimize), choose your operating system, device type, workload, symptom and reliability pattern. Add utilization, display sync and target FPS if known. **Build my plan** produces a prioritized local checklist. Crashes or shutdowns take priority over tuning. Download the plan as JSON to keep a copy.
+3. On a stable device, compare the same warm scene before and after one reversible change. In **Compare 1% lows**, paste the raw frame duration column in milliseconds, using decimal points. Leave out timestamps, headers and FPS values. The comparator accepts 100–60,000 frames per capture within 600,000 characters. Use at least 1,000 frames and repeat each condition.
+4. In [Games](https://demetri3.github.io/SuperBench/#games), choose a title and compare the desktop Windows device report with the publisher’s reference tiers. The catalog covers Ghost of Tsushima Director’s Cut, God of War Ragnarök, Hogwarts Legacy and VALORANT. Open the publisher link for full requirements. An unconfirmed result means the available data does not support an estimate.
+
+The advisor uses local rules. It does not call an AI provider, upload your answers or capture files, change settings or add estimated FPS to rankings. The device report is separately available for optional publication. **Reset answers** clears the questionnaire and can repopulate the OS from the report. Use **Clear captures** and **Clear details** separately.
+
 ## Publish and compare
 
 1. Run a benchmark and choose **Publish result**. A spread above 20% makes a run ineligible. Repeat under more consistent conditions.
@@ -20,6 +29,7 @@ The GitHub Pages branch serves static files. The companion site uses ChatGPT sig
 Serve this directory over HTTP to test local features.
 
 ```sh
+node --test advisor.test.mjs  # Node 24
 python3 -m http.server 3000
 ```
 
