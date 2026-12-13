@@ -1,0 +1,36 @@
+:root { color-scheme: dark; --bg:#0b101b; --panel:#151e2e; --border:#2b374b; --text:#f8fafc; --muted:#a8b7cc; --blue:#225cca; --cyan:#5cdae9; font: 16px/1.55 system-ui,sans-serif; }
+* { box-sizing:border-box; }
+html, body { margin:0; min-height:100%; }
+body { background:var(--bg); color:var(--text); }
+.container { width:min(1080px, 100% - 32px); margin:auto; }
+header { min-height:72px; display:flex; gap:16px; align-items:center; justify-content:space-between; }
+header a { color:var(--text); text-decoration:none; }
+header a:first-child { display:flex; align-items:center; gap:8px; font-weight:750; font-style:italic; font-size:1.35rem; }
+.hero { display:flex; align-items:center; min-height:260px; border:1px solid var(--border); border-radius:12px; padding:clamp(20px,4vw,36px); background:linear-gradient(90deg,#07141f 0%,#07141fef 32%,#07141f38 72%),#07141f url('./gpu-hero.webp') right center/auto 100% no-repeat; }
+h1,h2,p { margin:0 0 12px; }
+h1 { font-size:clamp(1.8rem,5vw,3.25rem); line-height:1.07; letter-spacing:-.04em; }
+h1 span { color:var(--cyan); }
+h2 { font-size:1.2rem; }
+p,footer { color:var(--muted); }
+.hero p { max-width:34ch; }
+.layout { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0; }
+.panel { background:var(--panel); border:1px solid var(--border); padding:22px; border-radius:10px; min-width:0; }
+label { display:block; margin:12px 0 8px; }
+select, button, .button { font:inherit; color:var(--text); background:#172438; padding:8px 13px; border:1px solid #516784; border-radius:6px; }
+select { display:block; width:100%; }
+button { cursor:pointer; }
+button:disabled { cursor:default; opacity:.55; }
+.button { display:inline-block; text-decoration:none; }
+.primary { background:var(--blue); border-color:#6798f3; }
+a { color:#a6c9ff; }
+:focus-visible { outline:2px solid var(--cyan); outline-offset:4px; }
+.consent { display:flex; gap:8px; align-items:flex-start; color:var(--muted); }
+.consent input { margin-top:5px; }
+.actions { display:flex; gap:8px; flex-wrap:wrap; margin:14px 0; }
+progress { display:block; width:100%; accent-color:var(--cyan); }
+[hidden] { display:none; }
+.result { padding:10px 0; border-top:1px solid var(--border); }
+.result span { display:block; color:var(--muted); font-size:.85rem; overflow-wrap:anywhere; }
+#export { margin-top:10px; }
+footer { padding:22px 0; font-size:.85rem; }
+@media(max-width:640px) { .layout { grid-template-columns:1fr; } .hero { background-position:0 0,120% center; } header>a:nth-child(2) { font-size:.9rem; } }

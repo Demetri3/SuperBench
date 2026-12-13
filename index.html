@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Measure CPU, memory and graphics performance locally in your browser.">
+<title>SuperBench · Browser benchmark</title>
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css">
+<script src="./benchmark.js" type="module"></script>
+</head>
+<body>
+<header class="container"><a href="./"><img src="./icon.svg" width="34" height="34" alt="">SuperBench</a><a href="#benchmark">Run benchmark</a></header>
+<main class="container">
+<section class="hero"><div><h1>Unlock your hardware’s<br><span>true potential.</span></h1><p>Measure CPU, memory, and graphics performance in your browser. Results stay on this page until you download them.</p><a class="button primary" href="#benchmark">Choose a workload</a></div></section>
+<div class="layout">
+<section class="panel" id="benchmark">
+<h2>Run benchmark</h2>
+<p>Keep this tab visible. Each workload runs a warm-up and three measured passes.</p>
+<form id="run-form">
+<label for="workload">Workload</label>
+<select id="workload">
+<option value="cpu-int-v1">CPU · Integer throughput</option>
+<option value="cpu-wasm-v1">CPU · WebAssembly throughput</option>
+<option value="mem-copy-v1">Memory · Copy bandwidth</option>
+<option value="gpu-webgl-v1">GPU · WebGL 2 rendering</option>
+<option value="gpu-webgpu-v1">GPU · WebGPU compute</option>
+</select>
+<label class="consent"><input type="checkbox" id="consent" required> I agree to run the selected benchmark. It can increase device heat and battery use.</label>
+<div class="actions"><button class="primary" id="start">Run benchmark</button><button type="button" id="cancel" disabled>Cancel</button></div>
+</form>
+<label class="progress" hidden>Measurement progress <progress max="3" value="0"></progress></label>
+<p id="status" role="status">Ready when you are.</p>
+</section>
+<section class="panel" aria-labelledby="results-title">
+<h2 id="results-title">Results</h2>
+<p id="empty-results">Completed measurements and individual passes will appear here.</p>
+<div id="results"></div>
+<button id="export" disabled>Download results as JSON</button>
+</section>
+</div>
+<section class="panel about"><h2>About this test edition</h2><p>This GitHub Pages edition runs benchmarks locally and can export results. Device scans, accounts, uploads, configuration discovery, and community rankings are available in the server-backed project. Graphics workloads depend on browser and adapter support.</p><a href="./METHODOLOGY.md">Benchmark methodology</a></section>
+</main>
+<footer class="container">© 2026 Dion Demetrius · SuperBench · <a href="./LICENSE">GPLv3</a></footer>
+</body>
+</html>
