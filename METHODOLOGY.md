@@ -1,5 +1,13 @@
 # Benchmark methodology, revision 1
 
+## GitHub Pages and SuperBench Community
+
+The browser edition offers eight workloads and three measured passes per run. The UI and the community service use the median of the raw rates. A public entry requires three finite positive rates, a duration within the 90-second limit, a device category, a valid public handle and relative spread at most 20%. The server ranks the best eligible score per signed-in account within each version and device class. Higher rates rank first. Ties favor the earlier posting and then the entry ID. Rankings show up to 100 accounts in each group.
+
+These public results are self-reported. Graphics entries describe browser execution, which can use software rendering. The test does not verify an adapter or native game performance. Posted details and device classes are user-selected. Local comparisons show percentage differences relative to the first selected measurement. Every result retains its own three pass values.
+
+The following sections document the broader server-backed research platform. Available workloads and ranking rules differ by edition.
+
 ## Protocol
 
 A workload definition identifies its source implementation, category, parameters, unit and scoring revision. The definitions endpoint publishes the supported list. One unrecorded warm-up precedes three, five, seven or thirty measured passes according to the selected suite. Benchmarks run serially. The two-worker workload uses exactly two dedicated child workers and includes worker startup time. Each workload has a 90-second safety timeout.

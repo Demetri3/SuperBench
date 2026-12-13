@@ -1,46 +1,458 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Measure CPU, memory and graphics performance locally in your browser.">
-<title>SuperBench · Browser benchmark</title>
-<link rel="icon" href="./icon.svg">
-<link rel="stylesheet" href="./style.css">
-<script src="./benchmark.js" type="module"></script>
-</head>
-<body>
-<header class="container"><a href="./"><img src="./icon.svg" width="34" height="34" alt="">SuperBench</a><a href="#benchmark">Run benchmark</a></header>
-<main class="container">
-<section class="hero"><div><h1>Unlock your hardware’s<br><span>true potential.</span></h1><p>Measure CPU, memory, and graphics performance in your browser. Results stay on this page until you download them.</p><a class="button primary" href="#benchmark">Choose a workload</a></div></section>
-<div class="layout">
-<section class="panel" id="benchmark">
-<h2>Run benchmark</h2>
-<p>Keep this tab visible. Each workload runs a warm-up and three measured passes.</p>
-<form id="run-form">
-<label for="workload">Workload</label>
-<select id="workload">
-<option value="cpu-int-v1">CPU · Integer throughput</option>
-<option value="cpu-wasm-v1">CPU · WebAssembly throughput</option>
-<option value="mem-copy-v1">Memory · Copy bandwidth</option>
-<option value="gpu-webgl-v1">GPU · WebGL 2 rendering</option>
-<option value="gpu-webgpu-v1">GPU · WebGPU compute</option>
-</select>
-<label class="consent"><input type="checkbox" id="consent" required> I agree to run the selected benchmark. It can increase device heat and battery use.</label>
-<div class="actions"><button class="primary" id="start">Run benchmark</button><button type="button" id="cancel" disabled>Cancel</button></div>
-</form>
-<label class="progress" hidden>Measurement progress <progress max="3" value="0"></progress></label>
-<p id="status" role="status">Ready when you are.</p>
-</section>
-<section class="panel" aria-labelledby="results-title">
-<h2 id="results-title">Results</h2>
-<p id="empty-results">Completed measurements and individual passes will appear here.</p>
-<div id="results"></div>
-<button id="export" disabled>Download results as JSON</button>
-</section>
-</div>
-<section class="panel about"><h2>About this test edition</h2><p>This GitHub Pages edition runs benchmarks locally and can export results. Device scans, accounts, uploads, configuration discovery, and community rankings are available in the server-backed project. Graphics workloads depend on browser and adapter support.</p><a href="./METHODOLOGY.md">Benchmark methodology</a></section>
-</main>
-<footer class="container">© 2026 Dion Demetrius · SuperBench · <a href="./LICENSE">GPLv3</a></footer>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#05070d" />
+    <meta
+      name="description"
+      content="Run free CPU, GPU, and memory benchmarks in your browser. Compare measured passes and download results locally."
+    />
+    <title>SuperBench · Browser benchmarks</title>
+    <link rel="icon" href="./icon.svg" />
+    <link rel="preload" as="image" href="./horizon.webp" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./benchmark.js"></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap nav">
+        <a class="brand" href="#top"
+          ><img src="./icon.svg" alt="" />SuperBench</a
+        >
+        <nav id="nav-links" aria-label="Main">
+          <a href="#benchmarks">Benchmarks</a>
+          <a href="#device">My device</a>
+          <a href="#rankings">Rankings</a>
+          <a href="#results">Results<span id="count" hidden></span></a>
+          <a href="#how">How it works</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <button class="primary small" id="account">Sign in</button>
+        <button
+          class="menu icon-button"
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+          aria-controls="nav-links"
+        >
+          <svg class="icon"><use href="./icons.svg#Menu" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="tagline">
+        <div class="wrap hero-layout">
+          <div class="intro">
+            <div class="eyebrow">
+              <span class="dot"></span>Browser-based benchmarking
+            </div>
+            <h1 id="tagline">
+              Unlock your<br />hardware’s<br /><span>true potential.</span>
+            </h1>
+            <p>
+              Benchmark your CPU, GPU, and memory in your browser. Compare your
+              results with the community.
+            </p>
+            <div class="actions">
+              <button class="primary" data-start>
+                <svg class="icon"><use href="./icons.svg#Zap" /></svg>Run
+                benchmark
+              </button>
+              <button data-scan>
+                <svg class="icon"><use href="./icons.svg#Monitor" /></svg>Scan
+                my device
+              </button>
+            </div>
+            <ul class="perks">
+              <li>
+                <svg class="icon"><use href="./icons.svg#ShieldCheck" /></svg
+                >Runs locally
+              </li>
+              <li>
+                <svg class="icon"><use href="./icons.svg#Monitor" /></svg>No
+                install
+              </li>
+              <li>
+                <svg class="icon"><use href="./icons.svg#CodeXml" /></svg>Open
+                source
+              </li>
+            </ul>
+          </div>
+          <section
+            class="console"
+            id="benchmark"
+            aria-labelledby="console-heading"
+          >
+            <div class="console-header">
+              <h2 id="console-heading">
+                <svg class="icon"><use href="./icons.svg#Activity" /></svg
+                >Benchmark setup
+              </h2>
+              <span class="ready"
+                ><span class="dot"></span><span id="state">Ready</span></span
+              >
+            </div>
+            <div id="setup">
+              <div class="segments" role="group" aria-label="Hardware category">
+                <button data-category="CPU" aria-pressed="true">
+                  <svg class="icon"><use href="./icons.svg#Cpu" /></svg>CPU
+                </button>
+                <button data-category="GPU" aria-pressed="false">
+                  <svg class="icon"><use href="./icons.svg#Gpu" /></svg>GPU
+                </button>
+                <button data-category="Memory" aria-pressed="false">
+                  <svg class="icon"><use href="./icons.svg#MemoryStick" /></svg
+                  >Memory
+                </button>
+              </div>
+              <label for="workload" class="mono">Workload</label>
+              <div class="select-wrap">
+                <select id="workload"></select>
+                <svg class="icon"><use href="./icons.svg#ChevronDown" /></svg>
+              </div>
+              <dl class="parameters">
+                <div>
+                  <dt>Warm-up</dt>
+                  <dd>1 pass</dd>
+                </div>
+                <div>
+                  <dt>Measurements</dt>
+                  <dd>3 passes</dd>
+                </div>
+                <div>
+                  <dt>Result unit</dt>
+                  <dd id="unit"></dd>
+                </div>
+              </dl>
+            </div>
+            <div id="outcome" hidden>
+              <p id="latest-name" class="mono"></p>
+              <div class="score">
+                <strong id="latest"></strong><span id="latest-unit"></span>
+              </div>
+              <div id="latest-bars" class="bars"></div>
+              <button class="text-action" id="change">
+                Change workload
+                <svg class="icon">
+                  <use href="./icons.svg#SlidersHorizontal" />
+                </svg>
+              </button>
+            </div>
+          </section>
+        </div>
+        <a class="down" href="#benchmarks" aria-label="Browse benchmarks"
+          ><svg class="icon"><use href="./icons.svg#ChevronDown" /></svg
+        ></a>
+      </section>
+
+      <section class="wrap block catalog" id="benchmarks">
+        <div class="eyebrow">Benchmarks</div>
+        <h2>What do you want to test?</h2>
+        <p>Choose a workload to review its details before running it.</p>
+        <div id="catalog"></div>
+      </section>
+
+      <section class="wrap block" id="device">
+        <div class="eyebrow">My device</div>
+        <div class="row">
+          <h2>Device report.</h2>
+          <button data-scan>
+            <svg class="icon"><use href="./icons.svg#Monitor" /></svg>Scan my
+            device
+          </button>
+        </div>
+        <p>
+          Enter the details you know or approve a local scan. Check estimates
+          before sharing. Leave unknown fields blank.
+        </p>
+        <div class="specs" id="specs"></div>
+        <div class="actions">
+          <button id="save-device">Download report</button
+          ><button id="clear-device">Clear details</button
+          ><button id="pixel-test">Screen color test</button>
+        </div>
+      </section>
+
+      <section class="wrap block" id="rankings">
+        <div class="eyebrow">Public rankings</div>
+        <div class="row">
+          <h2>Community leaderboard.</h2>
+          <button id="refresh">
+            <svg class="icon"><use href="./icons.svg#RotateCcw" /></svg>Refresh
+          </button>
+        </div>
+        <p>
+          Best eligible median per user, ranked within one workload and device
+          class. Results are self-reported.
+        </p>
+        <div class="filters">
+          <label>Workload<select id="board-test"></select></label>
+          <label>Device class<select id="board-device"></select></label>
+          <label
+            >Filter hardware<input
+              id="board-search"
+              type="search"
+              placeholder="CPU, GPU or OS"
+          /></label>
+        </div>
+        <div class="actions" id="local-options" hidden></div>
+        <p role="status" id="board-message"></p>
+        <div id="board" class="scroll"></div>
+        <div id="compare" hidden>
+          <div class="row">
+            <h3>Compare results</h3>
+            <button class="text-action" id="reset-compare">
+              Clear comparison
+            </button>
+          </div>
+          <div class="scroll" id="comparison"></div>
+        </div>
+      </section>
+
+      <section class="wrap block" id="how">
+        <div class="eyebrow">How it works</div>
+        <h2>From warm-up to results.</h2>
+        <ol class="steps">
+          <li>
+            <svg class="icon"><use href="./icons.svg#SlidersHorizontal" /></svg>
+            <h3>Pick a workload</h3>
+            <p>
+              Choose the same test for each comparison. Close background apps
+              and keep your power settings consistent.
+            </p>
+          </li>
+          <li>
+            <svg class="icon"><use href="./icons.svg#Activity" /></svg>
+            <h3>Run three passes</h3>
+            <p>
+              After you approve the run, a local worker warms up once and
+              measures three passes. Keep this tab visible.
+            </p>
+          </li>
+          <li>
+            <svg class="icon"><use href="./icons.svg#ChartNoAxesColumn" /></svg>
+            <h3>Compare the median</h3>
+            <p>
+              SuperBench reports the middle measurement. Repeat after changing
+              one setting to see the difference.
+            </p>
+          </li>
+        </ol>
+        <a
+          class="text-action"
+          href="https://github.com/Demetri3/SuperBench/blob/gh-pages/METHODOLOGY.md"
+          rel="noopener noreferrer"
+          target="_blank"
+          >Read the methodology
+          <svg class="icon"><use href="./icons.svg#ArrowUpRight" /></svg
+        ></a>
+      </section>
+
+      <section class="wrap block" id="results">
+        <div class="eyebrow">Results</div>
+        <div class="row">
+          <h2>Session results.</h2>
+          <button id="export" disabled>
+            <svg class="icon"><use href="./icons.svg#Download" /></svg>Download
+            JSON
+          </button>
+        </div>
+        <p>
+          Results stay in this tab until you download or publish them. Sign in
+          to share selected measurements.
+        </p>
+        <div id="empty-results">
+          <svg class="icon"><use href="./icons.svg#ChartNoAxesColumn" /></svg>
+          <h3>No measurements yet</h3>
+          <p>Run a benchmark to see all three passes and your median.</p>
+          <button data-start class="text-action">
+            Run benchmark
+            <svg class="icon"><use href="./icons.svg#ArrowRight" /></svg>
+          </button>
+        </div>
+        <div id="records"></div>
+      </section>
+
+      <section class="wrap block faq" id="faq">
+        <div>
+          <div class="eyebrow">FAQ</div>
+          <h2>Quick answers.</h2>
+        </div>
+        <div>
+          <details open>
+            <summary>What does my score mean?</summary>
+            <p>
+              Your score is the median speed of three measured passes in this
+              browser. Higher values mean more work completed per second for
+              that workload. Graphics FPS describes the WebGL test scene. Actual
+              game performance depends on the game and settings.
+            </p>
+          </details>
+          <details>
+            <summary>Why do my results change between runs?</summary>
+            <p>
+              Device temperature, power mode, browser updates, and other apps
+              can affect the result. For a closer comparison, repeat the same
+              workload under similar conditions and check the spread between
+              passes.
+            </p>
+          </details>
+          <details>
+            <summary>Can I use SuperBench on a phone?</summary>
+            <p>
+              Yes. Open this page in your mobile browser, choose a workload, and
+              keep the tab in the foreground. Graphics support varies by
+              browser, driver, and device.
+            </p>
+          </details>
+          <details>
+            <summary>Why is a graphics test unavailable?</summary>
+            <p>
+              WebGPU compute requires a compatible adapter and browser. WebGL 2
+              rendering requires graphics support in a worker. Try the other
+              graphics workload if one is unavailable. Each reports a different
+              kind of measurement.
+            </p>
+          </details>
+          <details>
+            <summary>Where does my data go?</summary>
+            <p>
+              Measurements run locally after permission. Download your local
+              measurements to keep them. Only results you explicitly publish are
+              saved to the community leaderboard. GitHub Pages and the community
+              service receive ordinary web request information when you visit
+              them.
+            </p>
+          </details>
+          <details>
+            <summary>How do public rankings work?</summary>
+            <p>
+              Choose Publish on a result and sign in with ChatGPT on SuperBench
+              Community. Review the payload and select a public handle. The
+              service recalculates your median, excludes spreads above 20%, and
+              keeps your best eligible result per workload and device class.
+              Earlier submissions win ties. You can delete your entries from
+              your account. These browser results are self-reported.
+            </p>
+          </details>
+          <details>
+            <summary>How do I stop a test?</summary>
+            <p>
+              Select Cancel, press Escape, or switch tabs. SuperBench terminates
+              the worker and discards incomplete measurements. Each workload
+              also has a 90-second timeout.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section class="closing">
+        <div class="wrap">
+          <h2>Ready to test your hardware?</h2>
+          <button data-start class="primary">
+            <svg class="icon"><use href="./icons.svg#Zap" /></svg>Run benchmark
+          </button>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="#top"><img src="./icon.svg" alt="" />SuperBench</a>
+      <span>© 2026 <a href="https://github.com/Demetri3">@Demetri3</a></span>
+      <a href="./LICENSE">GPLv3</a>
+      <a href="https://github.com/Demetri3/SuperBench">GitHub</a>
+      <a href="#top">Back to top ↑</a>
+    </footer>
+
+    <dialog id="runner" aria-labelledby="dialog-heading">
+      <div class="dialog-head">
+        <div class="eyebrow">
+          <svg class="icon"><use href="./icons.svg#Activity" /></svg>Local
+          benchmark
+        </div>
+        <button type="button" id="close" aria-label="Close" class="icon-button">
+          <svg class="icon"><use href="./icons.svg#X" /></svg>
+        </button>
+      </div>
+      <h2 id="dialog-heading">Run benchmark</h2>
+      <form id="run-form">
+        <label class="mono" for="confirm-workload">Selected workload</label>
+        <div class="select-wrap">
+          <select id="confirm-workload"></select>
+          <svg class="icon"><use href="./icons.svg#ChevronDown" /></svg>
+        </div>
+        <p id="description"></p>
+        <p class="conditions">
+          One warm-up and three measured passes. This can increase heat and
+          battery use. Results stay in this tab unless you share them.
+        </p>
+        <label class="consent"
+          ><input type="checkbox" id="consent" required /> I agree to run this
+          workload on my device.</label
+        >
+        <button class="primary" id="start" disabled>
+          Start benchmark
+          <svg class="icon"><use href="./icons.svg#ArrowRight" /></svg>
+        </button>
+      </form>
+      <div id="running" hidden>
+        <progress max="3" value="0" aria-label="Measured passes"></progress>
+        <p id="status" role="status"></p>
+        <button id="cancel" type="button">Cancel benchmark</button>
+      </div>
+      <div id="summary" hidden>
+        <p id="message" role="status"></p>
+        <div id="summary-detail"></div>
+        <button id="share-now" class="text-action">Publish result</button>
+        <div class="actions">
+          <button id="again">
+            <svg class="icon"><use href="./icons.svg#RotateCcw" /></svg>Run
+            again
+          </button>
+          <button class="primary" id="see-results">
+            View results
+            <svg class="icon"><use href="./icons.svg#ArrowRight" /></svg>
+          </button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="scan-dialog" aria-labelledby="scan-title">
+      <h2 id="scan-title">Scan this device?</h2>
+      <p>
+        SuperBench will check the browser, operating system family, logical
+        threads, approximate memory, exposed WebGL graphics adapter, screen
+        size, and refresh timing to help compare systems.
+      </p>
+      <p class="conditions">
+        Exact CPU, RAM, VRAM, OS build and driver details may require manual
+        entry. The scan stays in this tab. You can edit or remove each value
+        before sharing.
+      </p>
+      <div class="actions">
+        <button id="manual">Enter manually</button
+        ><button class="primary" id="allow-scan">Allow local scan</button>
+      </div>
+    </dialog>
+    <dialog id="pixel" aria-label="Screen color test">
+      <div>
+        <button id="next-color">Next color</button
+        ><button id="exit-color">Exit test</button>
+      </div>
+    </dialog>
+    <dialog id="community" aria-labelledby="community-title">
+      <div class="dialog-head">
+        <div class="eyebrow">SuperBench Community</div>
+        <button
+          class="icon-button"
+          id="close-community"
+          aria-label="Close community"
+        >
+          <svg class="icon"><use href="./icons.svg#X" /></svg>
+        </button>
+      </div>
+      <h2 id="community-title">Sign in</h2>
+      <div id="community-content"></div>
+      <p id="community-status" role="status"></p>
+    </dialog>
+  </body>
 </html>

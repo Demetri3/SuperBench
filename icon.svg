@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#12243e"/><path d="m18 4-14 19h14l-7 13 25-24H22l7-8z" fill="#408aff"/><path d="m21 19-10 17 25-24z" fill="#22d3ee"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 40">
+  <defs><linearGradient id="electric" x2=".6" y2="1"><stop stop-color="#83f6ff"/><stop offset="1" stop-color="#389aff"/></linearGradient></defs>
+  <path fill="url(#electric)" d="M17 2h15L21 15h14L7 39l9-17H2z"/>
+  <path fill="#a1f9ff" d="M17 2h15L2 22z"/>
+</svg>

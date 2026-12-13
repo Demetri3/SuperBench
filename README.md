@@ -1,15 +1,30 @@
-# SuperBench for GitHub Pages
+# SuperBench browser edition
 
-This static tester runs the versioned SuperBench CPU, memory and graphics benchmark workloads in a dedicated browser worker. It requires consent to run a workload, cancels when the tab is hidden, and exports measured passes as JSON. Browser and GPU support varies.
+[Run a benchmark](https://demetri3.github.io/SuperBench/) · [SuperBench Community](https://superbench-community.shinygrain16.chatgpt.site) · [Main project](https://github.com/Demetri3/SuperBench)
 
-Serve the files over HTTP for local testing.
+Run CPU, GPU and memory workloads, scan a device with permission, inspect display colors, and compare results. Every run uses a warm-up and three measured passes. Leaving the tab or canceling stops the worker. Download the JSON before closing the tab to keep local measurements.
+
+## Publish and compare
+
+1. Run a benchmark and choose **Publish result**. A spread above 20% makes a run ineligible. Repeat under more consistent conditions.
+2. Choose the correct device class and inspect the exact data. Hardware fields are optional. Select only the fields you want to share.
+3. Approve the transfer to SuperBench Community, then sign in with ChatGPT. The selected draft crosses in a URL fragment and stays in session storage during sign-in.
+4. Choose a public handle, review the data again and approve publication. Your public entry includes the handle, device class, workload, measurements, duration, submission time, and any hardware details you selected.
+5. In **Rankings**, filter by workload and device class and choose up to four results. The leaderboard calculates each user's best eligible median and breaks ties by the earliest submission and then its ID. Scores are self-reported. A public handle, exact browser measurements and selected device details may distinguish a user.
+6. On the Community site, open your account to delete individual results or remove your handle and all public entries.
+
+The GitHub Pages branch serves static files. The companion site uses ChatGPT sign-in, a Cloudflare Worker, and a D1 database. Signed-in sessions are scoped to the community domain. The original FastAPI project and its accounts are separate.
+
+## Development
+
+Serve this directory over HTTP to test local features.
 
 ```sh
 python3 -m http.server 3000
 ```
 
-For GitHub Pages, select **Settings → Pages → Deploy from a branch** and choose **main / (root)**. GitHub Pages supplies HTTPS for the workspace. Only static files are included. API-backed features require a deployment of the main SuperBench application.
+GitHub Pages publishes the root of the **gh-pages** branch. The public leaderboard permits cross-origin reads from the GitHub Pages origin. Private operations and public writes run on the community origin.
 
-See the [methodology](METHODOLOGY.md), the WebAssembly source in [bench](bench/), and the [license](LICENSE).
+[Methodology](METHODOLOGY.md) · [WebAssembly source](bench/integer.wat) · [GPLv3](LICENSE)
 
-Copyright © 2026 Dion Demetrius. Original SuperBench materials are licensed under GNU GPL version 3.
+Copyright © 2026 [@Demetri3](https://github.com/Demetri3). Original SuperBench materials are licensed under GNU GPL version 3. [Lucide](Lucide-LICENSE.txt), [Inter](fonts/Inter-LICENSE.txt), and [JetBrains Mono](fonts/JetBrainsMono-LICENSE.txt) retain their own licenses.
