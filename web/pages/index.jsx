@@ -109,6 +109,7 @@ function Dial() {
             stroke="#64b3ff"
             strokeOpacity=".32"
             strokeDasharray="1 6"
+            className="dial-orbit"
           />
           <path
             d="M 84 396 A 220.6 220.6 0 1 1 396 396"
@@ -133,6 +134,14 @@ function Dial() {
             strokeWidth="7"
             strokeLinecap="round"
             id="progress-arc"
+          />
+          <use
+            href="#sweep"
+            className="dial-spark"
+            stroke="#ecffff"
+            strokeLinecap="round"
+            strokeWidth="6"
+            strokeDasharray="2.4 110"
           />
           <g strokeWidth="2" stroke="url(#spectrum)" className="ticks">
             {ticks}

@@ -359,6 +359,9 @@ function measure(run, id, offset, total) {
         workloads[id][1] +
         " · " +
         (pass ? "Pass " + pass + " of 3" : "Warming up…");
+      get("run-value").textContent = percent + "%";
+      get("run-label").textContent = workloads[id][0];
+      get("run-arc").setAttribute("stroke-dasharray", percent + " 100");
       get("dial-value").textContent = percent + "%";
       get("dial-caption").textContent = workloads[id][0];
       get("progress-arc").setAttribute("stroke-dasharray", percent + " 100");
@@ -385,6 +388,9 @@ form.onsubmit = async (event) => {
   const id = current;
   const plan = suiteFor(id) || [id];
   stage("running", workloads[id][1]);
+  get("run-value").textContent = "0%";
+  get("run-label").textContent = "Starting";
+  get("run-arc").setAttribute("stroke-dasharray", "0 100");
   get("status").textContent = "Preparing…";
   runner.querySelector("progress").value = 0;
   get("cancel").focus();

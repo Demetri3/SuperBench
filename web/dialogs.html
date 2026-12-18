@@ -37,12 +37,43 @@
       Check device class, model, OS, browser, graphics, memory, threads and
       display where available. You choose what to share.
     </p>
-    <button class="primary" id="start">
-      Start benchmark
-    </button>
+    <button class="primary" id="start">Start benchmark</button>
   </form>
   <div id="running" hidden>
-    <progress max="3" value="0" aria-label="Measured passes"></progress>
+    <div class="run-dial" aria-hidden="true">
+      <svg viewBox="0 0 240 200" fill="none">
+        <path
+          d="M49 191A100 100 0 1 1 191 191"
+          stroke="#253855"
+          stroke-width="7"
+          stroke-linecap="round"
+        />
+        <path
+          d="M58 182A87 87 0 1 1 182 182"
+          stroke="#6180a8"
+          stroke-dasharray="1 6"
+          stroke-width="6"
+        />
+        <path
+          id="run-arc"
+          d="M49 191A100 100 0 1 1 191 191"
+          pathLength="100"
+          stroke="url(#spectrum)"
+          stroke-width="7"
+          stroke-linecap="round"
+          stroke-dasharray="0 100"
+        />
+      </svg>
+      <div>
+        <strong id="run-value">0%</strong><span id="run-label">Starting</span>
+      </div>
+    </div>
+    <progress
+      class="sr-only"
+      max="3"
+      value="0"
+      aria-label="Measured passes"
+    ></progress>
     <p id="status" role="status"></p>
     <button id="cancel" type="button">Cancel benchmark</button>
   </div>
@@ -55,9 +86,7 @@
       ><button id="again">
         <svg class="icon"><use href="./icons.svg#RotateCcw" /></svg>Run again
       </button>
-      <button class="primary" id="see-results">
-        View results
-      </button>
+      <button class="primary" id="see-results">View results</button>
     </div>
   </div>
 </dialog>

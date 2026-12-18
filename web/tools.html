@@ -70,6 +70,37 @@
     <a class="inline-link" href="#games">game checker</a>, enter desktop CPU,
     GPU, RAM in GB and Windows version.
   </p>
+  <details class="scan-info">
+    <summary>What can my browser detect?</summary>
+    <p>
+      SuperBench reads these details only when you approve a scan. They help
+      describe your setup and never change your score.
+    </p>
+    <dl>
+      <dt>Processor and memory</dt>
+      <dd>
+        The thread count is what your browser makes available. RAM is rounded
+        and may be capped. Enter the CPU model and installed RAM manually for a
+        closer match.
+      </dd>
+      <dt>Graphics</dt>
+      <dd>
+        WebGL may identify the renderer your browser uses. On a laptop, that
+        could be integrated graphics. Check the driver version in your system
+        settings.
+      </dd>
+      <dt>Display</dt>
+      <dd>
+        Screen size uses CSS pixels. The refresh estimate measures browser
+        frames, which may be slower than your panel’s maximum rate.
+      </dd>
+      <dt>Device and software</dt>
+      <dd>
+        Browser hints may identify your operating system and Android model.
+        Confirm the device class, especially on laptops and tablets.
+      </dd>
+    </dl>
+  </details>
   <div class="specs" id="specs">
     <label
       >Device class<select id="device-class"></select

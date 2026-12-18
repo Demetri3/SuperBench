@@ -1367,8 +1367,7 @@ nav a,
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 45% 62% at 74% 43%, black, transparent);
 }
-#signal,
-.lights {
+#signal {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1937,4 +1936,282 @@ dialog p,
   .specs select {
     font-size: 16px;
   }
+}
+
+/* The display is a percentage during measurement. Points have no fixed ceiling. */
+.run-dial {
+  position: relative;
+  margin: 0 auto 10px;
+  width: min(236px, 50vw, 41dvh);
+  container-type: inline-size;
+}
+.run-dial svg {
+  display: block;
+  width: 100%;
+}
+.run-dial div {
+  position: absolute;
+  inset: 14% 0 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  line-height: 1;
+  gap: 5cqw;
+}
+.run-dial strong {
+  font-size: 20cqw;
+  letter-spacing: -0.06em;
+}
+.run-dial span {
+  font: 500 13px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+}
+#run-arc {
+  filter: drop-shadow(0 0 4px #34caff60);
+}
+#running #status {
+  text-align: center;
+}
+#running .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+}
+.terrain {
+  position: absolute;
+  z-index: -1;
+  width: 106%;
+  height: var(--ridge-height, 320px);
+  left: -3%;
+  bottom: -24px;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 18%, #000 56%, transparent 94%);
+}
+.terrain canvas,
+.terrain svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.terrain svg {
+  overflow: visible;
+  fill: none;
+}
+.terrain path {
+  stroke: #90f5ff;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-dasharray: 0.15 0.15 0.35 0.15 1.75 97.45;
+  opacity: 0.87;
+}
+.terrain-1 path {
+  stroke: #bcbeff;
+  stroke-width: 1.25;
+}
+.terrain path:nth-child(2) {
+  opacity: 0.62;
+}
+.terrain path:nth-child(3) {
+  opacity: 0.44;
+}
+.dial-spark {
+  opacity: 0;
+}
+.testing .dial .aura {
+  opacity: 0.14;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .terrain-0 {
+    animation: swell-front 12s ease-in-out infinite alternate;
+  }
+  .terrain-1 {
+    animation: swell-back 16s ease-in-out infinite alternate;
+  }
+  .terrain path {
+    animation: trace-wave 9s linear infinite;
+    animation-delay: -1.2s;
+  }
+  .terrain-1 path {
+    animation-duration: 13s;
+    animation-delay: -5s;
+    animation-direction: reverse;
+  }
+  .terrain path:nth-child(2) {
+    animation-delay: -7s;
+    animation-duration: 10s;
+  }
+  .terrain path:nth-child(3) {
+    animation-delay: -4.5s;
+    animation-duration: 8s;
+  }
+  .terrain-1 path:nth-child(2) {
+    animation-delay: -2s;
+  }
+  .terrain-1 path:nth-child(3) {
+    animation-delay: -7.5s;
+  }
+  .dial-orbit {
+    transform-origin: 240px 240px;
+    animation: orbit 100s linear infinite;
+  }
+  .dial-spark {
+    animation: trace-arc 4.8s cubic-bezier(0.36, 0.07, 0.53, 0.96) infinite;
+    filter: drop-shadow(0 0 6px #cdffff);
+  }
+  .readout .icon {
+    animation: heartbeat 3.2s ease-in-out infinite;
+  }
+  .hero .down .icon {
+    animation: float-down 2.8s ease-in-out infinite;
+  }
+  .channels .icon {
+    transition: transform 0.25s ease-out;
+  }
+  .channels button:is(:hover, :focus-visible) .icon {
+    transform: translateY(-3px) scale(1.08);
+  }
+  html:not(.motion-off) #summary-detail .score {
+    animation: score-in 0.46s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  html:not(.motion-off) #summary-detail .bar-fill {
+    transform-origin: left;
+    animation: fill-rate 0.62s cubic-bezier(0.22, 0.74, 0.2, 1) backwards;
+  }
+  #summary-detail .bar-row:nth-of-type(2) .bar-fill {
+    animation-delay: 0.08s;
+  }
+  #summary-detail .bar-row:nth-of-type(3) .bar-fill {
+    animation-delay: 0.16s;
+  }
+  html:not(.motion-off) dialog[open]:not(#pixel) {
+    animation: score-in 0.24s ease-out;
+  }
+}
+@keyframes swell-front {
+  from {
+    transform: translate3d(-1.6%, 2%, 0) scaleY(0.96);
+  }
+  to {
+    transform: translate3d(1.6%, -1.4%, 0) scaleY(1.045);
+  }
+}
+@keyframes swell-back {
+  from {
+    transform: translate3d(1.9%, -2%, 0) scaleY(1.04);
+  }
+  to {
+    transform: translate3d(-2%, 2%, 0) scaleY(0.95);
+  }
+}
+@keyframes trace-wave {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes trace-arc {
+  0% {
+    stroke-dashoffset: 3;
+    opacity: 0;
+  }
+  10%,
+  60% {
+    opacity: 0.96;
+  }
+  78%,
+  100% {
+    stroke-dashoffset: -101;
+    opacity: 0;
+  }
+}
+@keyframes heartbeat {
+  0%,
+  38%,
+  66%,
+  100% {
+    transform: scale(1);
+    opacity: 0.84;
+  }
+  45% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  54% {
+    transform: scale(0.98);
+  }
+  59% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+@keyframes float-down {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+@keyframes score-in {
+  from {
+    transform: translateY(10px);
+    opacity: 0.16;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes fill-rate {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.motion-off {
+  scroll-behavior: auto;
+}
+.motion-off .hero *,
+.hero.motion-idle * {
+  animation-play-state: paused !important;
+}
+.testing .dial-spark {
+  visibility: hidden;
+}
+.motion-off .channels .icon {
+  transition: none;
+}
+.scan-info {
+  margin-top: 18px;
+  max-width: 780px;
+}
+.scan-info summary {
+  font-size: 16px;
+  color: var(--blue);
+  letter-spacing: normal;
+}
+.scan-info dl {
+  padding-bottom: 20px;
+}
+.scan-info dt {
+  font-weight: 600;
+  margin-top: 16px;
+}
+.scan-info dd {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 4px 0;
 }

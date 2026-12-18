@@ -1,162 +1,214 @@
-// Cache the landscape and animate only the small moving lights. Nothing is read
-// back from the user's canvas. All drawing stops before benchmark timing.
+// Draw the wire mesh once per size. Only transforms and the light traces move.
+// No canvas readback, hardware inspection, or animation loop during timing.
+const ns = "http://www.w3.org/2000/svg";
+function makeLayer(hero, index) {
+  const layer = document.createElement("div");
+  layer.className = "terrain terrain-" + index;
+  layer.setAttribute("aria-hidden", "true");
+  const canvas = document.createElement("canvas");
+  const traces = document.createElementNS(ns, "svg");
+  traces.setAttribute("preserveAspectRatio", "none");
+  layer.append(canvas, traces);
+  hero.prepend(layer);
+  return { canvas, traces, index };
+}
+
+function paintLayer({ canvas, traces, index }, random) {
+  const width = canvas.clientWidth,
+    height = canvas.clientHeight;
+  const ctx = canvas.getContext("2d");
+  if (!ctx || !width || !height) return;
+  const small = width < 800;
+  const scale = Math.min(2, 2560 / width);
+  canvas.width = Math.ceil(width * scale);
+  canvas.height = Math.ceil(height * scale);
+  ctx.scale(scale, scale);
+  traces.replaceChildren();
+  traces.setAttribute("viewBox", "0 0 " + width + " " + height);
+  const h = (height - 24) / 1.2;
+  const gradient = ctx.createLinearGradient(0, 0, width, 0);
+  for (const [pos, color] of [
+    [0, "#249aff"],
+    [0.19, "#1deafa"],
+    [0.46, "#227bff"],
+    [0.7, "#406bff"],
+    [0.9, "#9962ff"],
+    [1, "#3a9cff"],
+  ])
+    gradient.addColorStop(pos, color);
+
+  function ridge(x, z) {
+    const u = x - 0.5;
+    return (
+      height -
+      24 -
+      h *
+        (0.23 +
+          0.42 * (2 * u) ** 2 +
+          0.106 * Math.sin(9 * x + z * 3 + index * 3) +
+          0.105 * Math.sin(16 * x + 1.4 + z * 4 + index * 3.3) +
+          0.05 * Math.cos(24 * x - z * 3) -
+          0.45 * z +
+          0.14 * index)
+    );
+  }
+
+  const lines = small ? 24 : 42;
+  const cols = Math.ceil(width / 7);
+  const mesh = [];
+  ctx.globalCompositeOperation = "lighter";
+  ctx.strokeStyle = gradient;
+  for (let i = 0; i <= lines; i++) {
+    const z = i / lines;
+    const row = [];
+    ctx.beginPath();
+    for (let j = 0; j <= cols; j++) {
+      const x = (width * j) / cols,
+        y = ridge(j / cols, z);
+      row.push([x, y]);
+      ctx.lineTo(x, y);
+      if (random() < 0.065) {
+        ctx.globalAlpha = 0.3 + random() * 0.65;
+        ctx.fillStyle = x < width * 0.5 ? "#85f3ff" : "#bdbdff";
+        const r = random() * 1.6 + 0.4;
+        ctx.fillRect(x, y, r, r);
+      }
+    }
+    mesh.push(row);
+    ctx.globalAlpha = (index ? 0.3 : 0.5) * (1 - z * 0.88);
+    ctx.lineWidth = i === 0 ? 1.25 : 0.65;
+    ctx.stroke();
+    if (
+      i === 0 ||
+      i === Math.round(lines * 0.28) ||
+      i === Math.round(lines * 0.55)
+    ) {
+      // The streaks follow the exact contours, including after resizing.
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute(
+        "d",
+        "M" + row.map(([x, y]) => x.toFixed(1) + " " + y.toFixed(1)).join("L"),
+      );
+      path.setAttribute("pathLength", "100");
+      traces.append(path);
+    }
+  }
+  ctx.globalAlpha = 0.14;
+  ctx.lineWidth = 0.6;
+  ctx.beginPath();
+  for (let j = 1; j < cols; j++) {
+    ctx.moveTo(...mesh[0][j]);
+    for (let i = 1; i < mesh.length; i++) ctx.lineTo(...mesh[i][j]);
+  }
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  for (let i = 0; i <= 20; i++) {
+    const x = i / 20,
+      y = ridge(x, 0.05),
+      r = h * 0.37;
+    const glow = ctx.createRadialGradient(x * width, y, 0, x * width, y, r);
+    glow.addColorStop(
+      0,
+      x < 0.36 ? "#0089ec18" : x < 0.71 ? "#1043ca18" : "#5427e418",
+    );
+    glow.addColorStop(1, "transparent");
+    ctx.fillStyle = glow;
+    ctx.fillRect(x * width - r, y - r, 2 * r, 2 * r);
+  }
+}
+
+function revealSections(enabled) {
+  const active = new Set();
+  if (!Element.prototype.animate || !window.IntersectionObserver)
+    return () => {};
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        // Visible by default, including on deep links and keyboard navigation.
+        if (
+          !enabled() ||
+          boundingClientRect.top < 0 ||
+          target.closest(":target") ||
+          target.matches(":focus-within")
+        )
+          continue;
+        const stagger = target.matches(".group, .steps li")
+          ? Array.from(target.parentElement.children).indexOf(target) * 70
+          : 0;
+        const effect = target.animate(
+          [
+            { opacity: 0.12, transform: "translateY(22px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          {
+            duration: 560,
+            delay: stagger,
+            fill: "backwards",
+            easing: "cubic-bezier(.2,.72,.22,1)",
+          },
+        );
+        active.add(effect);
+        effect.onfinish = effect.oncancel = () => active.delete(effect);
+      }
+    },
+    { rootMargin: "0px 0px -4% 0px" },
+  );
+  document
+    .querySelectorAll(
+      ".block > .eyebrow, .block > .row, .block > h2, .block > p, .group, .steps li, .filters, .specs, .assist-panel, #empty-results, .faq > div, .closing > div",
+    )
+    .forEach((el) => observer.observe(el));
+  return () => {
+    for (const effect of active) effect.cancel();
+  };
+}
+
 export function initMotion() {
-  const hero = document.querySelector(".hero"),
-    canvas = document.querySelector("#signal");
+  const hero = document.querySelector(".hero");
+  const stars = document.getElementById("signal");
   const button = document.getElementById("motion-toggle");
-  const ctx = canvas.getContext("2d"),
-    reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  if (!ctx) return;
-  let frame,
-    paused = false,
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const layers = [makeLayer(hero, 1), makeLayer(hero, 0)];
+  let paused = false,
     busy = false,
     visible = true,
-    last = 0,
-    elapsed = 0,
-    points = [],
     width,
     height;
-  function glow(x, y, r, rgb, alpha) {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, "rgba(" + rgb + "," + alpha + ")");
-    g.addColorStop(1, "rgba(" + rgb + ",0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-  }
-  function landscape() {
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
+  const enabled = () =>
+    !paused && !busy && !reduced.matches && !document.hidden;
+  const cancelReveals = revealSections(enabled);
+
+  function resize() {
+    if (busy || !visible || document.hidden) return;
+    if (stars.clientWidth === width && stars.clientHeight === height) return;
+    width = stars.clientWidth;
+    height = stars.clientHeight;
     if (!width || !height) return;
-    const scale = Math.min(2, 2400 / width);
-    canvas.width = Math.ceil(width * scale);
-    canvas.height = Math.ceil(height * scale);
-    ctx.scale(scale, scale);
-    const small = width < 751;
     let seed = 167;
-    function rng() {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
-    }
-    for (let i = 0; i < width * 0.3; i++) {
-      const x = rng() * width,
-        y = rng() * height;
-      ctx.fillStyle = "rgba(128,194,255," + (0.1 + rng() * 0.44) + ")";
-      ctx.fillRect(x, y, 1, 1);
-    }
-    const h = small ? 130 : Math.min(height * 0.38, 330);
-    const gradient = ctx.createLinearGradient(0, 0, width, 0);
-    for (const [pos, color] of [
-      [0, "#249aff"],
-      [0.19, "#1deafa"],
-      [0.46, "#227bff"],
-      [0.7, "#406bff"],
-      [0.9, "#9962ff"],
-      [1, "#3a9cff"],
-    ])
-      gradient.addColorStop(pos, color);
-    function ridge(x, z, layer) {
-      const a = layer ? 1 : 0;
-      const u = x - 0.5;
-      return (
-        height -
-        h *
-          (0.23 +
-            0.42 * Math.pow(2 * u, 2) +
-            0.106 * Math.sin(9 * x + z * 3 + a * 3) +
-            0.105 * Math.sin(16 * x + 1.4 + z * 4 + a * 3.3) +
-            0.05 * Math.cos(24 * x - z * 3) -
-            0.45 * z +
-            0.14 * a)
-      );
-    }
-    ctx.globalCompositeOperation = "lighter";
-    points = [];
-    for (let layer = 1; layer >= 0; layer--) {
-      const lines = small ? 23 : 42;
-      const cols = Math.ceil(width / 7);
-      const mesh = [];
-      for (let i = 0; i <= lines; i++) {
-        const z = i / lines;
-        const row = [];
-        ctx.beginPath();
-        for (let j = 0; j <= cols; j++) {
-          const u = j / cols,
-            x = u * width,
-            y = ridge(u, z, layer);
-          row.push([x, y]);
-          ctx.lineTo(x, y);
-          if (rng() < 0.065) {
-            const r = rng() * 0.95 + 0.2;
-            points.push([x, y, r]);
-          }
-        }
-        mesh.push(row);
-        ctx.strokeStyle = gradient;
-        ctx.globalAlpha = (layer ? 0.3 : 0.5) * (1 - z * 0.88);
-        ctx.lineWidth = i === 0 ? 1.25 : 0.65;
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 0.14;
-      ctx.lineWidth = 0.6;
-      ctx.beginPath();
-      for (let j = 1; j < cols; j++) {
-        ctx.moveTo(...mesh[0][j]);
-        for (let i = 1; i < mesh.length; i++) ctx.lineTo(...mesh[i][j]);
-      }
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-      for (let i = 0; i < 21; i++) {
-        const x = i / 20;
-        glow(
-          x * width,
-          ridge(x, 0.05, layer),
-          h * 0.37,
-          x < 0.36 ? "0,137,236" : x < 0.71 ? "16,67,202" : "84,39,228",
-          0.09,
-        );
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const ctx = stars.getContext("2d");
+    if (ctx) {
+      stars.width = width;
+      stars.height = height;
+      for (let i = 0; i < width * 0.34; i++) {
+        ctx.fillStyle = "rgba(128,194,255," + (0.1 + random() * 0.44) + ")";
+        ctx.fillRect(random() * width, random() * height, 1, 1);
       }
     }
-    for (const [x, y, r] of points) {
-      ctx.fillStyle = x < width * 0.5 ? "#85f3ff9c" : "#bdbdff9c";
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalCompositeOperation = "source-over";
-    const fade = ctx.createLinearGradient(0, height - h * 0.5, 0, height);
-    fade.addColorStop(0, "#04071000");
-    fade.addColorStop(1, "#040710");
-    ctx.fillStyle = fade;
-    ctx.fillRect(0, height - h * 0.5, width, h * 0.5);
-    // Bright points on a separate canvas keep motion independent of the mesh.
+    hero.style.setProperty(
+      "--ridge-height",
+      (width < 751 ? 130 : Math.min(height * 0.38, 330)) * 1.2 + 24 + "px",
+    );
+    layers.forEach((layer) => paintLayer(layer, random));
   }
-  const lights = document.createElement("canvas");
-  lights.className = "lights";
-  lights.setAttribute("aria-hidden", "true");
-  canvas.after(lights);
-  const pen = lights.getContext("2d");
-  function draw(now) {
-    if (now - last > 50) {
-      elapsed += last ? Math.min(100, now - last) : 0;
-      last = now;
-      pen.clearRect(0, 0, width, height);
-      for (let i = 0; i < points.length; i += 6) {
-        const [x, y, r] = points[i];
-        const f = Math.max(0, Math.sin(i * 17 + elapsed * 0.0016)) ** 4;
-        pen.globalAlpha = f * 0.85;
-        pen.fillStyle = x < width * 0.5 ? "#72eaff" : "#a09bff";
-        pen.shadowColor = pen.fillStyle;
-        pen.shadowBlur = 7;
-        pen.beginPath();
-        pen.arc(x, y, r * 1.5, 0, Math.PI * 2);
-        pen.fill();
-      }
-    }
-    frame = requestAnimationFrame(draw);
-  }
-  function update() {
-    cancelAnimationFrame(frame);
-    last = 0;
+
+  function sync() {
+    const on = enabled();
+    document.documentElement.classList.toggle("motion-off", !on);
+    hero.classList.toggle("motion-idle", !visible);
+    if (!on) cancelReveals();
     button.hidden = reduced.matches;
     button.setAttribute("aria-pressed", String(paused));
     button.setAttribute(
@@ -166,30 +218,24 @@ export function initMotion() {
     button
       .querySelector("use")
       .setAttribute("href", "./icons.svg#" + (paused ? "Play" : "Pause"));
-    if (!busy && visible && !document.hidden) {
-      if (canvas.clientWidth !== width || canvas.clientHeight !== height) {
-        landscape();
-        lights.width = width;
-        lights.height = height;
-      }
-      if (!paused && !reduced.matches && pen)
-        frame = requestAnimationFrame(draw);
-    }
+    resize();
   }
   button.onclick = () => {
     paused = !paused;
-    update();
+    sync();
   };
-  reduced.addEventListener("change", update);
-  document.addEventListener("visibilitychange", update);
+  reduced.addEventListener("change", sync);
+  document.addEventListener("visibilitychange", sync);
   document.addEventListener("measurement", (event) => {
     busy = event.detail;
-    update();
+    sync();
   });
-  new ResizeObserver(update).observe(hero);
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    update();
-  }).observe(hero);
-  update();
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(hero);
+  else window.addEventListener("resize", resize);
+  if (window.IntersectionObserver)
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(hero);
+  sync();
 }
