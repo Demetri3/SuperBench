@@ -1,10 +1,16 @@
 # SuperBench
 
-**Unlock your hardware's true potential.**
+[Run SuperBench](https://demetri3.github.io/SuperBench/) · [Compare devices](https://demetri3.github.io/SuperBench/#rankings) · [Browser source](https://github.com/Demetri3/SuperBench/tree/gh-pages) · [Scoring guide](https://github.com/Demetri3/SuperBench/blob/gh-pages/METHODOLOGY.md)
+
+The public browser edition measures CPU, memory and graphics on PCs and mobile devices. **SB1** combines three measured rates on a 1,000-point reference scale. **Core** compares CPU and memory separately when WebGL 2 is unavailable. Run a test and share a comparison link without an account. Publishing to the community rankings requires sign-in and explicit approval.
+
+The public interface is generated with Next.js under [gh-pages/web](https://github.com/Demetri3/SuperBench/tree/gh-pages/web). Its [Community service](https://superbench-community.shinygrain16.chatgpt.site) handles public rankings. The setup below covers the separate research application on this branch.
+
+## Research application
 
 SuperBench is a hardware research workspace for discovering how configuration choices affect measured performance. Browse comparable systems, run versioned benchmarks in your browser, and investigate differences associated with operating systems, drivers, and power profiles. Visitors can browse public research and measure their own hardware locally without an account.
 
-**Project status.** SuperBench is a development MVP. Interactive demos use clearly labeled synthetic data. Public launch requirements are tracked in [Implementation status](docs/STATUS.md).
+**Research application status.** This branch is a development MVP. Interactive demos use clearly labeled synthetic data. Public launch requirements are tracked in [Implementation status](docs/STATUS.md).
 
 ## What you can do
 
