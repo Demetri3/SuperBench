@@ -1,0 +1,106 @@
+<footer class="wrap">
+  <a class="brand" href="#top"><img src="./icon.svg" alt="" />SuperBench</a>
+  <span>© 2026 <a href="https://github.com/Demetri3">@Demetri3</a></span>
+  <a href="#how">How it works</a><a href="#faq">FAQ</a
+  ><a href="./LICENSE">GPLv3</a>
+  <a href="https://github.com/Demetri3/SuperBench">GitHub</a>
+  <a href="#top">Back to top</a>
+</footer>
+
+<dialog id="runner" aria-labelledby="dialog-heading">
+  <div class="dialog-head">
+    <div class="eyebrow">
+      <svg class="icon"><use href="./icons.svg#Activity" /></svg>Local benchmark
+    </div>
+    <button type="button" id="close" aria-label="Close" class="icon-button">
+      <svg class="icon"><use href="./icons.svg#X" /></svg>
+    </button>
+  </div>
+  <h2 id="dialog-heading">Run benchmark</h2>
+  <form id="run-form">
+    <label class="mono" for="confirm-workload">Selected workload</label>
+    <div class="select-wrap">
+      <select id="confirm-workload"></select>
+      <svg class="icon"><use href="./icons.svg#ChevronDown" /></svg>
+    </div>
+    <p id="description"></p>
+    <p class="conditions">
+      One warm-up and three passes per test. Keep this tab visible and close
+      other apps. Tests can increase heat and battery use. Results stay local
+      until you share them.
+    </p>
+    <label class="consent"
+      ><input type="checkbox" id="scan-with-run" /> Also scan my device locally
+      for comparison</label
+    >
+    <p id="scan-note" hidden>
+      Check device class, model, OS, browser, graphics, memory, threads and
+      display where available. You choose what to share.
+    </p>
+    <button class="primary" id="start">
+      Start benchmark
+    </button>
+  </form>
+  <div id="running" hidden>
+    <progress max="3" value="0" aria-label="Measured passes"></progress>
+    <p id="status" role="status"></p>
+    <button id="cancel" type="button">Cancel benchmark</button>
+  </div>
+  <div id="summary" hidden>
+    <p id="message" role="status"></p>
+    <div id="summary-detail"></div>
+    <button id="share-now" class="text-action">Publish result</button>
+    <div class="actions">
+      <button id="compare-now">Compare</button
+      ><button id="again">
+        <svg class="icon"><use href="./icons.svg#RotateCcw" /></svg>Run again
+      </button>
+      <button class="primary" id="see-results">
+        View results
+      </button>
+    </div>
+  </div>
+</dialog>
+<dialog id="scan-dialog" aria-labelledby="scan-title">
+  <div class="row">
+    <h2 id="scan-title">Scan this device?</h2>
+    <button id="scan-close" class="icon-button" aria-label="Close">
+      <svg class="icon"><use href="./icons.svg#X" /></svg>
+    </button>
+  </div>
+  <p>
+    SuperBench will check the device class, model if available, browser,
+    operating system family, logical threads, approximate memory, exposed WebGL
+    graphics adapter, screen size, and refresh timing to help compare systems.
+  </p>
+  <p class="conditions">
+    Exact CPU, RAM, VRAM, OS build and driver details may require manual entry.
+    The scan stays in this tab. You can edit or remove each value before
+    sharing.
+  </p>
+  <div class="actions">
+    <button id="manual">Enter manually</button
+    ><button class="primary" id="allow-scan">Allow local scan</button>
+  </div>
+</dialog>
+<dialog id="pixel" aria-label="Screen color test">
+  <div>
+    <button id="next-color">Next color</button
+    ><button id="exit-color">Exit test</button>
+  </div>
+</dialog>
+<dialog id="community" aria-labelledby="community-title">
+  <div class="dialog-head">
+    <div class="eyebrow">SuperBench Community</div>
+    <button
+      class="icon-button"
+      id="close-community"
+      aria-label="Close community"
+    >
+      <svg class="icon"><use href="./icons.svg#X" /></svg>
+    </button>
+  </div>
+  <h2 id="community-title">Sign in</h2>
+  <div id="community-content"></div>
+  <p id="community-status" role="status"></p>
+</dialog>

@@ -1,692 +1,520 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#05070d" />
-    <meta
-      name="description"
-      content="Run free CPU, GPU, and memory benchmarks in your browser. Compare measured passes and download results locally."
-    />
-    <title>SuperBench · Browser benchmarks</title>
-    <link rel="icon" href="./icon.svg" />
-    <link rel="preload" as="image" href="./horizon.webp" />
-    <link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./benchmark.js"></script>
-  </head>
-  <body id="top">
-    <a class="skip" href="#main">Skip to content</a>
-    <header>
-      <div class="wrap nav">
-        <a class="brand" href="#top"
-          ><img src="./icon.svg" alt="" />SuperBench</a
-        >
-        <nav id="nav-links" aria-label="Main">
-          <a href="#benchmarks">Benchmarks</a>
-          <a href="#device">My device</a>
-          <a href="#optimize">Optimize</a>
-          <a href="#games">Games</a>
-          <a href="#rankings">Rankings</a>
-          <a href="#results">Results<span id="count" hidden></span></a>
-        </nav>
-        <button class="primary small" id="account">Sign in</button>
-        <button
-          class="menu icon-button"
-          aria-label="Toggle navigation"
-          aria-expanded="false"
-          aria-controls="nav-links"
-        >
-          <svg class="icon"><use href="./icons.svg#Menu" /></svg>
-        </button>
-      </div>
-    </header>
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8" data-next-head=""/><meta name="viewport" content="width=device-width" data-next-head=""/><title data-next-head="">SuperBench · PC &amp; mobile benchmark</title><meta name="description" content="Measure CPU, graphics and memory performance in your browser, then compare your SB1 score with other phones and computers. No install required." data-next-head=""/><meta name="theme-color" content="#040710"/><link rel="icon" href="./icon.svg"/><link rel="preload" as="font" href="./fonts/inter-latin-700-normal.woff2" type="font/woff2" crossorigin="anonymous"/><link rel="stylesheet" href="./style.css"/><script type="module" src="./benchmark.js"></script><noscript data-n-css=""></noscript></head><body id="top"><link rel="preload" as="image" href="./icon.svg"/><div id="__next"><a class="skip" href="#main">Skip to content</a><header><div class="wrap nav"><a class="brand" href="#top"><img src="./icon.svg" alt=""/>SuperBench</a><nav id="nav-links" aria-label="Main"><a href="#benchmarks">Benchmarks</a><a href="#rankings">Rankings</a><a href="#device">My device</a><a href="#results">Results<span id="count" hidden=""></span></a><details id="tools"><summary>Tools <svg class="icon" aria-hidden="true"><use href="./icons.svg#ChevronDown"></use></svg></summary><div><a href="#optimize">Performance advisor</a><a href="#frametimes">Frame time comparison</a><a href="#games">Game requirements</a><a href="#how">How scoring works</a><a href="#faq">FAQ</a></div></details></nav><div class="utilities"><a class="git" aria-label="SuperBench on GitHub" href="https://github.com/Demetri3/SuperBench" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="./icons.svg#Github"></use></svg></a><button class="small" id="account">Sign in</button><button class="menu icon-button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links"><svg class="icon" aria-hidden="true"><use href="./icons.svg#Menu"></use></svg></button></div></div></header><main id="main"><section class="hero" aria-labelledby="tagline"><canvas id="signal" aria-hidden="true"></canvas><div class="wrap hero-layout"><div class="intro"><div class="eyebrow">PC &amp; mobile benchmark</div><h1 id="tagline">How fast is<br/><span>your device?</span></h1><p>Test your CPU, GPU, and memory right in your browser. Get one score and compare it with devices around the world.</p><div class="actions"><button class="primary" data-start=""><svg class="icon" aria-hidden="true"><use href="./icons.svg#Play"></use></svg>Run benchmark</button><button data-scan=""><svg class="icon" aria-hidden="true"><use href="./icons.svg#Scan"></use></svg>Scan device</button></div><ul class="perks"><li><svg class="icon" aria-hidden="true"><use href="./icons.svg#ShieldCheck"></use></svg>Runs locally</li><li><svg class="icon" aria-hidden="true"><use href="./icons.svg#Monitor"></use></svg>No install</li><li><svg class="icon" aria-hidden="true"><use href="./icons.svg#CodeXml"></use></svg>Open source</li></ul></div><div class="instrument" id="benchmark"><svg class="dial" viewBox="0 0 480 425" aria-hidden="true"><defs><linearGradient id="spectrum" x1="0" x2="1" y1=".65" y2=".35"><stop stop-color="#33f9ed"></stop><stop offset=".37" stop-color="#1ad6ff"></stop><stop offset=".67" stop-color="#478bff"></stop><stop offset="1" stop-color="#a16bff"></stop></linearGradient><path id="sweep" d="M 97.87 382.13 A 201 201 0 1 1 382.13 382.13" pathLength="100"></path></defs><g fill="none"><circle cx="240" cy="240" r="231" stroke="#64b3ff" stroke-opacity=".32" stroke-dasharray="1 6"></circle><path d="M 84 396 A 220.6 220.6 0 1 1 396 396" stroke="#6799d6" stroke-opacity=".35"></path><path d="M 130 350 A 155.56 155.56 0 1 1 350 350" stroke="#5183b5" stroke-opacity=".33" stroke-dasharray="2 5"></path><use href="#sweep" stroke="url(#spectrum)" stroke-width="12" class="aura"></use><use href="#sweep" stroke="url(#spectrum)" stroke-width="7" stroke-linecap="round" id="progress-arc"></use><g stroke-width="2" stroke="url(#spectrum)" class="ticks"><path stroke="hsl(176 96% 66%)" transform="rotate(-135 240 240)" d="M240 50v19"></path><path stroke="hsl(176.84 96% 66%)" transform="rotate(-132.3 240 240)" d="M240 50v8"></path><path stroke="hsl(177.68 96% 66%)" transform="rotate(-129.6 240 240)" d="M240 50v8"></path><path stroke="hsl(178.52 96% 66%)" transform="rotate(-126.9 240 240)" d="M240 50v8"></path><path stroke="hsl(179.36 96% 66%)" transform="rotate(-124.2 240 240)" d="M240 50v8"></path><path stroke="hsl(180.2 96% 66%)" transform="rotate(-121.5 240 240)" d="M240 50v13"></path><path stroke="hsl(181.04 96% 66%)" transform="rotate(-118.8 240 240)" d="M240 50v8"></path><path stroke="hsl(181.88 96% 66%)" transform="rotate(-116.1 240 240)" d="M240 50v8"></path><path stroke="hsl(182.72 96% 66%)" transform="rotate(-113.4 240 240)" d="M240 50v8"></path><path stroke="hsl(183.56 96% 66%)" transform="rotate(-110.7 240 240)" d="M240 50v8"></path><path stroke="hsl(184.4 96% 66%)" transform="rotate(-108 240 240)" d="M240 50v19"></path><path stroke="hsl(185.24 96% 66%)" transform="rotate(-105.3 240 240)" d="M240 50v8"></path><path stroke="hsl(186.08 96% 66%)" transform="rotate(-102.6 240 240)" d="M240 50v8"></path><path stroke="hsl(186.92 96% 66%)" transform="rotate(-99.9 240 240)" d="M240 50v8"></path><path stroke="hsl(187.76 96% 66%)" transform="rotate(-97.19999999999999 240 240)" d="M240 50v8"></path><path stroke="hsl(188.6 96% 66%)" transform="rotate(-94.5 240 240)" d="M240 50v13"></path><path stroke="hsl(189.44 96% 66%)" transform="rotate(-91.8 240 240)" d="M240 50v8"></path><path stroke="hsl(190.28 96% 66%)" transform="rotate(-89.1 240 240)" d="M240 50v8"></path><path stroke="hsl(191.12 96% 66%)" transform="rotate(-86.4 240 240)" d="M240 50v8"></path><path stroke="hsl(191.96 96% 66%)" transform="rotate(-83.69999999999999 240 240)" d="M240 50v8"></path><path stroke="hsl(192.8 96% 66%)" transform="rotate(-81 240 240)" d="M240 50v19"></path><path stroke="hsl(193.64 96% 66%)" transform="rotate(-78.3 240 240)" d="M240 50v8"></path><path stroke="hsl(194.48 96% 66%)" transform="rotate(-75.6 240 240)" d="M240 50v8"></path><path stroke="hsl(195.32 96% 66%)" transform="rotate(-72.9 240 240)" d="M240 50v8"></path><path stroke="hsl(196.16 96% 66%)" transform="rotate(-70.19999999999999 240 240)" d="M240 50v8"></path><path stroke="hsl(197 96% 66%)" transform="rotate(-67.5 240 240)" d="M240 50v13"></path><path stroke="hsl(197.84 96% 66%)" transform="rotate(-64.8 240 240)" d="M240 50v8"></path><path stroke="hsl(198.68 96% 66%)" transform="rotate(-62.099999999999994 240 240)" d="M240 50v8"></path><path stroke="hsl(199.52 96% 66%)" transform="rotate(-59.39999999999999 240 240)" d="M240 50v8"></path><path stroke="hsl(200.36 96% 66%)" transform="rotate(-56.69999999999999 240 240)" d="M240 50v8"></path><path stroke="hsl(201.2 96% 66%)" transform="rotate(-54 240 240)" d="M240 50v19"></path><path stroke="hsl(202.04 96% 66%)" transform="rotate(-51.3 240 240)" d="M240 50v8"></path><path stroke="hsl(202.88 96% 66%)" transform="rotate(-48.599999999999994 240 240)" d="M240 50v8"></path><path stroke="hsl(203.72 96% 66%)" transform="rotate(-45.89999999999999 240 240)" d="M240 50v8"></path><path stroke="hsl(204.56 96% 66%)" transform="rotate(-43.19999999999999 240 240)" d="M240 50v8"></path><path stroke="hsl(205.4 96% 66%)" transform="rotate(-40.5 240 240)" d="M240 50v13"></path><path stroke="hsl(206.24 96% 66%)" transform="rotate(-37.8 240 240)" d="M240 50v8"></path><path stroke="hsl(207.07999999999998 96% 66%)" transform="rotate(-35.099999999999994 240 240)" d="M240 50v8"></path><path stroke="hsl(207.92 96% 66%)" transform="rotate(-32.39999999999999 240 240)" d="M240 50v8"></path><path stroke="hsl(208.76 96% 66%)" transform="rotate(-29.69999999999999 240 240)" d="M240 50v8"></path><path stroke="hsl(209.6 96% 66%)" transform="rotate(-27 240 240)" d="M240 50v19"></path><path stroke="hsl(210.44 96% 66%)" transform="rotate(-24.299999999999997 240 240)" d="M240 50v8"></path><path stroke="hsl(211.28 96% 66%)" transform="rotate(-21.599999999999994 240 240)" d="M240 50v8"></path><path stroke="hsl(212.12 96% 66%)" transform="rotate(-18.89999999999999 240 240)" d="M240 50v8"></path><path stroke="hsl(212.96 96% 66%)" transform="rotate(-16.19999999999999 240 240)" d="M240 50v8"></path><path stroke="hsl(213.8 96% 66%)" transform="rotate(-13.499999999999986 240 240)" d="M240 50v13"></path><path stroke="hsl(214.64 96% 66%)" transform="rotate(-10.799999999999997 240 240)" d="M240 50v8"></path><path stroke="hsl(215.48 96% 66%)" transform="rotate(-8.099999999999994 240 240)" d="M240 50v8"></path><path stroke="hsl(216.32 96% 66%)" transform="rotate(-5.399999999999977 240 240)" d="M240 50v8"></path><path stroke="hsl(217.16 96% 66%)" transform="rotate(-2.6999999999999886 240 240)" d="M240 50v8"></path><path stroke="hsl(218 96% 66%)" transform="rotate(0 240 240)" d="M240 50v19"></path><path stroke="hsl(218.84 96% 66%)" transform="rotate(2.700000000000017 240 240)" d="M240 50v8"></path><path stroke="hsl(219.68 96% 66%)" transform="rotate(5.400000000000006 240 240)" d="M240 50v8"></path><path stroke="hsl(220.51999999999998 96% 66%)" transform="rotate(8.100000000000023 240 240)" d="M240 50v8"></path><path stroke="hsl(221.36 96% 66%)" transform="rotate(10.800000000000011 240 240)" d="M240 50v8"></path><path stroke="hsl(222.2 96% 66%)" transform="rotate(13.5 240 240)" d="M240 50v13"></path><path stroke="hsl(223.04 96% 66%)" transform="rotate(16.200000000000017 240 240)" d="M240 50v8"></path><path stroke="hsl(223.88 96% 66%)" transform="rotate(18.900000000000006 240 240)" d="M240 50v8"></path><path stroke="hsl(224.72 96% 66%)" transform="rotate(21.600000000000023 240 240)" d="M240 50v8"></path><path stroke="hsl(225.56 96% 66%)" transform="rotate(24.30000000000001 240 240)" d="M240 50v8"></path><path stroke="hsl(226.4 96% 66%)" transform="rotate(27 240 240)" d="M240 50v19"></path><path stroke="hsl(227.24 96% 66%)" transform="rotate(29.700000000000017 240 240)" d="M240 50v8"></path><path stroke="hsl(228.07999999999998 96% 66%)" transform="rotate(32.400000000000006 240 240)" d="M240 50v8"></path><path stroke="hsl(228.92 96% 66%)" transform="rotate(35.10000000000002 240 240)" d="M240 50v8"></path><path stroke="hsl(229.76 96% 66%)" transform="rotate(37.80000000000001 240 240)" d="M240 50v8"></path><path stroke="hsl(230.6 96% 66%)" transform="rotate(40.5 240 240)" d="M240 50v13"></path><path stroke="hsl(231.44 96% 66%)" transform="rotate(43.20000000000002 240 240)" d="M240 50v8"></path><path stroke="hsl(232.28 96% 66%)" transform="rotate(45.900000000000006 240 240)" d="M240 50v8"></path><path stroke="hsl(233.12 96% 66%)" transform="rotate(48.60000000000002 240 240)" d="M240 50v8"></path><path stroke="hsl(233.96 96% 66%)" transform="rotate(51.30000000000001 240 240)" d="M240 50v8"></path><path stroke="hsl(234.8 96% 66%)" transform="rotate(54 240 240)" d="M240 50v19"></path><path stroke="hsl(235.64 96% 66%)" transform="rotate(56.70000000000002 240 240)" d="M240 50v8"></path><path stroke="hsl(236.48 96% 66%)" transform="rotate(59.400000000000006 240 240)" d="M240 50v8"></path><path stroke="hsl(237.32 96% 66%)" transform="rotate(62.10000000000002 240 240)" d="M240 50v8"></path><path stroke="hsl(238.16 96% 66%)" transform="rotate(64.80000000000001 240 240)" d="M240 50v8"></path><path stroke="hsl(239 96% 66%)" transform="rotate(67.5 240 240)" d="M240 50v13"></path><path stroke="hsl(239.84 96% 66%)" transform="rotate(70.20000000000002 240 240)" d="M240 50v8"></path><path stroke="hsl(240.68 96% 66%)" transform="rotate(72.9 240 240)" d="M240 50v8"></path><path stroke="hsl(241.51999999999998 96% 66%)" transform="rotate(75.60000000000002 240 240)" d="M240 50v8"></path><path stroke="hsl(242.36 96% 66%)" transform="rotate(78.30000000000001 240 240)" d="M240 50v8"></path><path stroke="hsl(243.2 96% 66%)" transform="rotate(81 240 240)" d="M240 50v19"></path><path stroke="hsl(244.04 96% 66%)" transform="rotate(83.70000000000002 240 240)" d="M240 50v8"></path><path stroke="hsl(244.88 96% 66%)" transform="rotate(86.4 240 240)" d="M240 50v8"></path><path stroke="hsl(245.72 96% 66%)" transform="rotate(89.10000000000002 240 240)" d="M240 50v8"></path><path stroke="hsl(246.56 96% 66%)" transform="rotate(91.80000000000001 240 240)" d="M240 50v8"></path><path stroke="hsl(247.39999999999998 96% 66%)" transform="rotate(94.50000000000003 240 240)" d="M240 50v13"></path><path stroke="hsl(248.24 96% 66%)" transform="rotate(97.20000000000002 240 240)" d="M240 50v8"></path><path stroke="hsl(249.07999999999998 96% 66%)" transform="rotate(99.9 240 240)" d="M240 50v8"></path><path stroke="hsl(249.92000000000002 96% 66%)" transform="rotate(102.60000000000002 240 240)" d="M240 50v8"></path><path stroke="hsl(250.76 96% 66%)" transform="rotate(105.30000000000001 240 240)" d="M240 50v8"></path><path stroke="hsl(251.6 96% 66%)" transform="rotate(108.00000000000003 240 240)" d="M240 50v19"></path><path stroke="hsl(252.44 96% 66%)" transform="rotate(110.70000000000002 240 240)" d="M240 50v8"></path><path stroke="hsl(253.28 96% 66%)" transform="rotate(113.4 240 240)" d="M240 50v8"></path><path stroke="hsl(254.12 96% 66%)" transform="rotate(116.10000000000002 240 240)" d="M240 50v8"></path><path stroke="hsl(254.95999999999998 96% 66%)" transform="rotate(118.80000000000001 240 240)" d="M240 50v8"></path><path stroke="hsl(255.8 96% 66%)" transform="rotate(121.5 240 240)" d="M240 50v13"></path><path stroke="hsl(256.64 96% 66%)" transform="rotate(124.20000000000005 240 240)" d="M240 50v8"></path><path stroke="hsl(257.48 96% 66%)" transform="rotate(126.90000000000003 240 240)" d="M240 50v8"></path><path stroke="hsl(258.32 96% 66%)" transform="rotate(129.60000000000002 240 240)" d="M240 50v8"></path><path stroke="hsl(259.15999999999997 96% 66%)" transform="rotate(132.3 240 240)" d="M240 50v8"></path><path stroke="hsl(260 96% 66%)" transform="rotate(135 240 240)" d="M240 50v19"></path></g></g><g class="scale" text-anchor="middle"><text x="143.126370977443" y="341.873629022557">0</text><text x="113.42850404595372" y="192.5723697659827">25</text><text x="240" y="108">50</text><text x="366.57149595404627" y="192.5723697659827">75</text><text x="336.873629022557" y="341.873629022557">100</text></g></svg><div class="readout"><svg class="icon" aria-hidden="true"><use href="./icons.svg#Activity"></use></svg><strong id="dial-value">Ready</strong><span id="dial-caption">Full benchmark</span></div><div class="channels"><button data-category="CPU" aria-label="Choose CPU test"><svg class="icon" aria-hidden="true"><use href="./icons.svg#Cpu"></use></svg>CPU</button><button data-category="GPU" aria-label="Choose GPU test"><svg class="icon" aria-hidden="true"><use href="./icons.svg#Gpu"></use></svg>GPU</button><button data-category="Memory" aria-label="Choose Memory test"><svg class="icon" aria-hidden="true"><use href="./icons.svg#MemoryStick"></use></svg>Memory</button></div></div></div><a href="#benchmarks" class="down" aria-label="Explore benchmarks"><svg class="icon" aria-hidden="true"><use href="./icons.svg#ChevronDown"></use></svg></a><button id="motion-toggle" aria-label="Pause animation" class="icon-button" hidden=""><svg class="icon" aria-hidden="true"><use href="./icons.svg#Pause"></use></svg></button></section><section class="wrap block catalog" id="benchmarks"><div class="eyebrow">Benchmarks</div><div class="row"><h2>Choose your test</h2><button class="primary" data-start=""><svg class="icon" aria-hidden="true"><use href="./icons.svg#Play"></use></svg>Run full benchmark</button></div><p>Run the full suite for an overall score, or isolate a single workload to see how a change affects performance.</p><div id="catalog"></div></section><div><section class="wrap block" id="rankings">
+  <div class="eyebrow">Public rankings</div>
+  <div class="row">
+    <h2>Community rankings</h2>
+    <button id="refresh">
+      <svg class="icon"><use href="./icons.svg#RotateCcw" /></svg>Refresh
+    </button>
+  </div>
+  <p>
+    Compare up to four runs. Each person’s best eligible score appears once per
+    filter. Results are self-reported.
+  </p>
+  <div class="filters">
+    <label>Workload<select id="board-test"></select></label>
+    <label>Device class<select id="board-device"></select></label>
+    <label
+      >Filter hardware<input
+        id="board-search"
+        type="search"
+        placeholder="CPU, GPU or OS"
+    /></label>
+  </div>
+  <div class="actions" id="local-options" hidden></div>
+  <p role="status" id="board-message"></p>
+  <div id="board" class="scroll"></div>
+  <div id="compare" hidden>
+    <div class="row">
+      <h3>Compare results</h3>
+      <button class="text-action" id="reset-compare">Clear comparison</button>
+    </div>
+    <div class="scroll" id="comparison"></div>
+  </div>
+</section>
 
-    <main id="main">
-      <section class="hero" aria-labelledby="tagline">
-        <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
-        <canvas id="signal" aria-hidden="true" hidden></canvas>
-        <button id="motion-toggle" hidden type="button">Pause motion</button>
-        <div class="wrap hero-layout">
-          <div class="intro">
-            <div class="eyebrow">
-              <span class="dot"></span>Browser-based benchmarking
-            </div>
-            <h1 id="tagline">
-              Unlock your<br />hardware’s<br /><span>true potential.</span>
-            </h1>
-            <p>
-              Benchmark your CPU, GPU, and memory in your browser. Compare your
-              results with the community,
-              <a class="inline-link" href="#games">check game requirements</a>
-              and
-              <a class="inline-link" href="#optimize">improve frame pacing</a>.
-            </p>
-            <div class="actions">
-              <button class="primary" data-start>
-                <svg class="icon"><use href="./icons.svg#Zap" /></svg>Run
-                benchmark
-              </button>
-              <button data-scan>
-                <svg class="icon"><use href="./icons.svg#Monitor" /></svg>Scan
-                my device
-              </button>
-            </div>
-            <ul class="perks">
-              <li>
-                <svg class="icon"><use href="./icons.svg#ShieldCheck" /></svg
-                >Runs locally
-              </li>
-              <li>
-                <svg class="icon"><use href="./icons.svg#Monitor" /></svg>No
-                install
-              </li>
-              <li>
-                <svg class="icon"><use href="./icons.svg#CodeXml" /></svg>Open
-                source
-              </li>
-            </ul>
-          </div>
-          <section
-            class="console"
-            id="benchmark"
-            aria-labelledby="console-heading"
-          >
-            <div class="console-header">
-              <h2 id="console-heading">
-                <svg class="icon"><use href="./icons.svg#Activity" /></svg
-                >Benchmark setup
-              </h2>
-              <span class="ready"
-                ><span class="dot"></span><span id="state">Ready</span></span
-              >
-            </div>
-            <div id="setup">
-              <div class="segments" role="group" aria-label="Hardware category">
-                <button data-category="CPU" aria-pressed="true">
-                  <svg class="icon"><use href="./icons.svg#Cpu" /></svg>CPU
-                </button>
-                <button data-category="GPU" aria-pressed="false">
-                  <svg class="icon"><use href="./icons.svg#Gpu" /></svg>GPU
-                </button>
-                <button data-category="Memory" aria-pressed="false">
-                  <svg class="icon"><use href="./icons.svg#MemoryStick" /></svg
-                  >Memory
-                </button>
-              </div>
-              <label for="workload" class="mono">Workload</label>
-              <div class="select-wrap">
-                <select id="workload"></select>
-                <svg class="icon"><use href="./icons.svg#ChevronDown" /></svg>
-              </div>
-              <dl class="parameters">
-                <div>
-                  <dt>Warm-up</dt>
-                  <dd>1 pass</dd>
-                </div>
-                <div>
-                  <dt>Measurements</dt>
-                  <dd>3 passes</dd>
-                </div>
-                <div>
-                  <dt>Result unit</dt>
-                  <dd id="unit"></dd>
-                </div>
-              </dl>
-            </div>
-            <div id="outcome" hidden>
-              <p id="latest-name" class="mono"></p>
-              <div class="score">
-                <strong id="latest"></strong><span id="latest-unit"></span>
-              </div>
-              <div id="latest-bars" class="bars"></div>
-              <button class="text-action" id="change">
-                Change workload
-                <svg class="icon">
-                  <use href="./icons.svg#SlidersHorizontal" />
-                </svg>
-              </button>
-            </div>
-          </section>
-        </div>
-        <a class="down" href="#benchmarks" aria-label="Browse benchmarks"
-          ><svg class="icon"><use href="./icons.svg#ChevronDown" /></svg
+<section class="wrap block" id="results">
+  <div class="eyebrow">Results</div>
+  <div class="row">
+    <h2>Your results</h2>
+    <button id="export" disabled>
+      <svg class="icon"><use href="./icons.svg#Download" /></svg>Download JSON
+    </button>
+  </div>
+  <p>
+    Use Share link to compare with another device without an account. Download
+    JSON to keep your results. Sign in to share selected measurements.
+  </p>
+  <div id="empty-results">
+    <svg class="icon"><use href="./icons.svg#ChartNoAxesColumn" /></svg>
+    <h3>No measurements yet</h3>
+    <p>Run a benchmark to see your points and measurements.</p>
+    <button data-start class="text-action">
+      Run benchmark
+      <svg class="icon"><use href="./icons.svg#ArrowRight" /></svg>
+    </button>
+  </div>
+  <div id="records"></div>
+</section>
+
+<section class="wrap block" id="device">
+  <div class="eyebrow">My device</div>
+  <div class="row">
+    <h2>Device report</h2>
+    <button data-scan>
+      <svg class="icon"><use href="./icons.svg#Monitor" /></svg>Scan my device
+    </button>
+  </div>
+  <p>
+    Enter the details you know or approve a local scan. Check estimates before
+    sharing. Leave unknown fields blank. For the
+    <a class="inline-link" href="#games">game checker</a>, enter desktop CPU,
+    GPU, RAM in GB and Windows version.
+  </p>
+  <div class="specs" id="specs">
+    <label
+      >Device class<select id="device-class"></select
+      ><small id="class-source">Select your device</small></label
+    >
+  </div>
+  <div class="actions">
+    <button id="save-private">Save to account</button
+    ><button id="save-device">Download report</button
+    ><button id="clear-device">Clear details</button
+    ><button id="pixel-test">Screen color test</button>
+  </div>
+</section>
+
+<section class="wrap block assist" id="optimize" aria-labelledby="opt-title">
+  <div class="eyebrow">
+    <svg class="icon"><use href="./icons.svg#SlidersHorizontal" /></svg
+    >Performance advisor
+  </div>
+  <h2 id="opt-title">Smooth out the stutter.</h2>
+  <p>
+    Find the first change to try for steadier frame pacing and better 1% lows.
+    Your answers stay in this tab. SuperBench never changes your settings.
+  </p>
+  <form method="dialog" id="advisor" autocomplete="off">
+    <div class="assist-panel">
+      <div class="row">
+        <h3>Your setup</h3>
+        <a class="text-action" href="#device"
+          >Edit device report
+          <svg class="icon" aria-hidden="true">
+            <use href="./icons.svg#ArrowUpRight" /></svg
         ></a>
-      </section>
-
-      <section class="wrap block catalog" id="benchmarks">
-        <div class="eyebrow">Benchmarks</div>
-        <h2>What do you want to test?</h2>
-        <p>Choose a workload to review its details before running it.</p>
-        <div id="catalog"></div>
-      </section>
-
-      <section class="wrap block" id="device">
-        <div class="eyebrow">My device</div>
-        <div class="row">
-          <h2>Device report.</h2>
-          <button data-scan>
-            <svg class="icon"><use href="./icons.svg#Monitor" /></svg>Scan my
-            device
-          </button>
-        </div>
-        <p>
-          Enter the details you know or approve a local scan. Check estimates
-          before sharing. Leave unknown fields blank. For the
-          <a class="inline-link" href="#games">game checker</a>, enter desktop
-          CPU, GPU, RAM in GB and Windows version.
-        </p>
-        <div class="specs" id="specs"></div>
-        <div class="actions">
-          <button id="save-private">Save to account</button
-          ><button id="save-device">Download report</button
-          ><button id="clear-device">Clear details</button
-          ><button id="pixel-test">Screen color test</button>
-        </div>
-      </section>
-
-      <section
-        class="wrap block assist"
-        id="optimize"
-        aria-labelledby="opt-title"
-      >
-        <div class="eyebrow">
-          <svg class="icon"><use href="./icons.svg#SlidersHorizontal" /></svg
-          >Performance advisor
-        </div>
-        <h2 id="opt-title">Smooth out the stutter.</h2>
-        <p>
-          Find the first change to try for steadier frame pacing and better 1%
-          lows. Your answers stay in this tab. SuperBench never changes your
-          settings.
-        </p>
-        <form method="dialog" id="advisor" autocomplete="off">
-          <div class="assist-panel">
-            <div class="row">
-              <h3>Your setup</h3>
-              <a class="text-action" href="#device"
-                >Edit device report
-                <svg class="icon" aria-hidden="true">
-                  <use href="./icons.svg#ArrowUpRight" /></svg
-              ></a>
-            </div>
-            <p id="device-line"></p>
-            <div class="questions">
-              <label class="field"
-                >Operating system<select name="os" id="ad-os" required>
-                  <option value="">Select your OS</option>
-                </select></label
-              >
-              <label class="field"
-                >Device type<select name="device" id="ad-device" required>
-                  <option value="">Select your device</option>
-                  <option value="desktop">Desktop / workstation</option>
-                  <option value="laptop">Laptop</option>
-                  <option value="handheld">Handheld / phone / tablet</option>
-                  <option value="other">Other</option>
-                </select></label
-              >
-              <label class="field"
-                >Where does it happen?<select name="app" required>
-                  <option value="">Choose a workload</option>
-                  <option value="game">Games</option>
-                  <option value="video">Video editing / playback</option>
-                  <option value="3d">3D modeling / CAD</option>
-                  <option value="general">Everyday apps / desktop</option>
-                </select></label
-              >
-              <label class="field"
-                >What do you notice?<select name="symptom" required>
-                  <option value="">Choose the closest symptom</option>
-                  <option value="random">Brief, unpredictable hitches</option>
-                  <option value="periodic">
-                    Regular pauses or uneven motion
-                  </option>
-                  <option value="first">
-                    Stutter on first use or scene load
-                  </option>
-                  <option value="warm">Slowdowns after a few minutes</option>
-                  <option value="slow">Consistently low frame rate</option>
-                  <option value="network">Lag only when online</option>
-                </select></label
-              >
-              <label class="field"
-                >How reliable is it?<select name="stability" required>
-                  <option value="">Choose a reliability pattern</option>
-                  <option value="stable">Stable apart from slowdowns</option>
-                  <option value="update">Worse after an update</option>
-                  <option value="fade">Runs hot or slows as it warms</option>
-                  <option value="crash">Apps freeze or crash</option>
-                  <option value="shutdown">
-                    Restarts, shuts down or warns of heat
-                  </option>
-                </select></label
-              >
-              <label class="field"
-                >What peaks during a dip?<select name="clue">
-                  <option value="unknown">I’m not sure</option>
-                  <option value="cpu">CPU / one busy core</option>
-                  <option value="gpu">Graphics utilization</option>
-                  <option value="memory">RAM or video memory</option>
-                  <option value="disk">Disk activity</option>
-                </select></label
-              >
-              <label class="field"
-                >Display sync<select name="sync">
-                  <option value="unknown">I’m not sure</option>
-                  <option value="fixed">Fixed refresh rate</option>
-                  <option value="vrr">
-                    Variable refresh / FreeSync / G-SYNC
-                  </option>
-                </select></label
-              >
-              <label class="field"
-                >Target FPS (optional)<input
-                  type="number"
-                  name="target"
-                  id="ad-target"
-                  min="1"
-                  max="1000"
-                  step="0.01"
-                  inputmode="decimal"
-                  placeholder="e.g. 60 or 144"
-              /></label>
-            </div>
-            <div class="actions">
-              <button type="submit" class="primary">
-                Build my plan
-                <svg class="icon">
-                  <use href="./icons.svg#ArrowRight" />
-                </svg></button
-              ><button type="reset" class="text-action">Reset answers</button>
-            </div>
-          </div>
-          <div id="ad-plan" hidden tabindex="-1">
-            <div class="row">
-              <h3 id="ad-heading"></h3>
-              <button type="button" id="ad-export" class="text-action">
-                Download plan
-                <svg class="icon"><use href="./icons.svg#Download" /></svg>
-              </button>
-            </div>
-            <p id="ad-summary"></p>
-            <ol id="ad-steps"></ol>
-            <p id="ad-retest"></p>
-          </div>
-        </form>
-        <details class="assist-panel" id="frametimes">
-          <summary>Compare 1% lows before and after</summary>
-          <p>
-            Use the same scene, settings and capture tool. Paste one frame-time
-            column per run in milliseconds, without headings. Separate values
-            with spaces, commas or new lines. Use a decimal point. Aim for at
-            least 1,000 frames per run.
-          </p>
-          <form method="dialog" id="frame-form" autocomplete="off">
-            <div class="questions">
-              <label class="field"
-                >Before (ms)<textarea
-                  name="before"
-                  rows="3"
-                  maxlength="600000"
-                  spellcheck="false"
-                  required
-                ></textarea>
-              </label>
-              <label class="field"
-                >After (ms, optional)<textarea
-                  name="after"
-                  rows="3"
-                  maxlength="600000"
-                  spellcheck="false"
-                ></textarea>
-              </label>
-            </div>
-            <div class="actions">
-              <button type="submit">Analyze frames</button
-              ><button class="text-action" type="reset">Clear captures</button>
-            </div>
-            <div role="status" id="frame-output"></div>
-          </form>
-          <p>
-            1% low FPS uses the mean duration of the slowest 1% of frames. P99
-            is the frame time 99% of frames met or beat. Higher lows and lower
-            P99 indicate smoother delivery. Enter a target FPS above to check
-            missed frame budgets.
-          </p>
-        </details>
-      </section>
-      <section
-        class="wrap block assist"
-        id="games"
-        aria-labelledby="games-title"
-      >
-        <div class="eyebrow">
-          <svg class="icon"><use href="./icons.svg#Gauge" /></svg>Game
-          compatibility
-        </div>
-        <h2 id="games-title">Can I run it?</h2>
-        <p>
-          Check a desktop PC against publisher performance targets. Choose a
-          game, then enter or confirm the exact models in
-          <a href="#device">My device</a>. Try the model suggestions as you
-          type.
-        </p>
-        <div class="assist-panel">
-          <div class="game-top">
-            <label class="field">Game<select id="game-choice"></select></label>
-            <div>
-              <div class="eyebrow">Your device report</div>
-              <p id="game-specs"></p>
-              <a class="text-action" href="#device"
-                >Edit hardware
-                <svg class="icon" aria-hidden="true">
-                  <use href="./icons.svg#ArrowUpRight" /></svg
-              ></a>
-            </div>
-          </div>
-          <div class="estimate" role="status">
-            <h3 id="game-heading"></h3>
-            <p id="game-message"></p>
-          </div>
-          <div id="game-tiers"></div>
-          <p id="game-notes"></p>
-          <p>
-            Check the 64-bit Windows, storage and feature requirements
-            separately. We match exact CPU and GPU names from this title’s
-            published tiers and allow parts listed in higher tiers. Laptop
-            variants, unlisted parts and other operating systems need separate
-            verification. Actual FPS and 1% lows depend on the scene and setup.
-          </p>
-          <a
-            id="game-source"
-            class="text-action"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Publisher requirements
-            <svg class="icon" aria-hidden="true">
-              <use href="./icons.svg#ArrowUpRight" /></svg
-          ></a>
-        </div>
-      </section>
-      <section class="wrap block" id="rankings">
-        <div class="eyebrow">Public rankings</div>
-        <div class="row">
-          <h2>Community leaderboard.</h2>
-          <button id="refresh">
-            <svg class="icon"><use href="./icons.svg#RotateCcw" /></svg>Refresh
-          </button>
-        </div>
-        <p>
-          Best eligible median per user, ranked within one workload and device
-          class. Results are self-reported.
-        </p>
-        <div class="filters">
-          <label>Workload<select id="board-test"></select></label>
-          <label>Device class<select id="board-device"></select></label>
-          <label
-            >Filter hardware<input
-              id="board-search"
-              type="search"
-              placeholder="CPU, GPU or OS"
-          /></label>
-        </div>
-        <div class="actions" id="local-options" hidden></div>
-        <p role="status" id="board-message"></p>
-        <div id="board" class="scroll"></div>
-        <div id="compare" hidden>
-          <div class="row">
-            <h3>Compare results</h3>
-            <button class="text-action" id="reset-compare">
-              Clear comparison
-            </button>
-          </div>
-          <div class="scroll" id="comparison"></div>
-        </div>
-      </section>
-
-      <section class="wrap block" id="how">
-        <div class="eyebrow">How it works</div>
-        <h2>From warm-up to results.</h2>
-        <ol class="steps">
-          <li>
-            <svg class="icon"><use href="./icons.svg#SlidersHorizontal" /></svg>
-            <h3>Pick a workload</h3>
-            <p>
-              Choose the same test for each comparison. Close background apps
-              and keep your power settings consistent.
-            </p>
-          </li>
-          <li>
-            <svg class="icon"><use href="./icons.svg#Activity" /></svg>
-            <h3>Run three passes</h3>
-            <p>
-              After you approve the run, a local worker warms up once and
-              measures three passes. Keep this tab visible.
-            </p>
-          </li>
-          <li>
-            <svg class="icon"><use href="./icons.svg#ChartNoAxesColumn" /></svg>
-            <h3>Compare the median</h3>
-            <p>
-              SuperBench reports the middle measurement. Repeat after changing
-              one setting to see the difference.
-            </p>
-          </li>
-        </ol>
-        <a
-          class="text-action"
-          href="https://github.com/Demetri3/SuperBench/blob/gh-pages/METHODOLOGY.md"
-          rel="noopener noreferrer"
-          target="_blank"
-          >Read the methodology
-          <svg class="icon"><use href="./icons.svg#ArrowUpRight" /></svg
-        ></a>
-      </section>
-
-      <section class="wrap block" id="results">
-        <div class="eyebrow">Results</div>
-        <div class="row">
-          <h2>Session results.</h2>
-          <button id="export" disabled>
-            <svg class="icon"><use href="./icons.svg#Download" /></svg>Download
-            JSON
-          </button>
-        </div>
-        <p>
-          Results stay in this tab until you download or publish them. Sign in
-          to share selected measurements.
-        </p>
-        <div id="empty-results">
-          <svg class="icon"><use href="./icons.svg#ChartNoAxesColumn" /></svg>
-          <h3>No measurements yet</h3>
-          <p>Run a benchmark to see all three passes and your median.</p>
-          <button data-start class="text-action">
-            Run benchmark
-            <svg class="icon"><use href="./icons.svg#ArrowRight" /></svg>
-          </button>
-        </div>
-        <div id="records"></div>
-      </section>
-
-      <section class="wrap block faq" id="faq">
-        <div>
-          <div class="eyebrow">FAQ</div>
-          <h2>Quick answers.</h2>
-        </div>
-        <div>
-          <details open>
-            <summary>What does my score mean?</summary>
-            <p>
-              Your score is the median speed of three measured passes in this
-              browser. Higher values mean more work completed per second for
-              that workload. Graphics FPS describes the WebGL test scene. Actual
-              game performance depends on the game and settings.
-            </p>
-          </details>
-          <details>
-            <summary>Why do my results change between runs?</summary>
-            <p>
-              Device temperature, power mode, browser updates, and other apps
-              can affect the result. For a closer comparison, repeat the same
-              workload under similar conditions and check the spread between
-              passes.
-            </p>
-          </details>
-          <details>
-            <summary>Can I use SuperBench on a phone?</summary>
-            <p>
-              Yes. Open this page in your mobile browser, choose a workload, and
-              keep the tab in the foreground. Graphics support varies by
-              browser, driver, and device.
-            </p>
-          </details>
-          <details>
-            <summary>Why is a graphics test unavailable?</summary>
-            <p>
-              WebGPU compute requires a compatible adapter and browser. WebGL 2
-              rendering requires graphics support in a worker. Try the other
-              graphics workload if one is unavailable. Each reports a different
-              kind of measurement.
-            </p>
-          </details>
-          <details>
-            <summary>Where does my data go?</summary>
-            <p>
-              Measurements run locally after permission. Download your local
-              measurements to keep them. Only results you explicitly publish are
-              saved to the community leaderboard. GitHub Pages and the community
-              service receive ordinary web request information when you visit
-              them.
-            </p>
-          </details>
-          <details>
-            <summary>How do public rankings work?</summary>
-            <p>
-              Choose Publish on a result and sign in with ChatGPT on SuperBench
-              Community. Review the payload and select a public handle. The
-              service recalculates your median, excludes spreads above 20%, and
-              keeps your best eligible result per workload and device class.
-              Earlier submissions win ties. You can delete your entries from
-              your account. These browser results are self-reported.
-            </p>
-          </details>
-          <details>
-            <summary>How do I stop a test?</summary>
-            <p>
-              Select Cancel, press Escape, or switch tabs. SuperBench terminates
-              the worker and discards incomplete measurements. Each workload
-              also has a 90-second timeout.
-            </p>
-          </details>
-        </div>
-      </section>
-      <section class="closing">
-        <div class="wrap">
-          <h2>Ready to test your hardware?</h2>
-          <button data-start class="primary">
-            <svg class="icon"><use href="./icons.svg#Zap" /></svg>Run benchmark
-          </button>
-        </div>
-      </section>
-    </main>
-    <footer class="wrap">
-      <a class="brand" href="#top"><img src="./icon.svg" alt="" />SuperBench</a>
-      <span>© 2026 <a href="https://github.com/Demetri3">@Demetri3</a></span>
-      <a href="#how">How it works</a><a href="#faq">FAQ</a
-      ><a href="./LICENSE">GPLv3</a>
-      <a href="https://github.com/Demetri3/SuperBench">GitHub</a>
-      <a href="#top">Back to top ↑</a>
-    </footer>
-
-    <dialog id="runner" aria-labelledby="dialog-heading">
-      <div class="dialog-head">
-        <div class="eyebrow">
-          <svg class="icon"><use href="./icons.svg#Activity" /></svg>Local
-          benchmark
-        </div>
-        <button type="button" id="close" aria-label="Close" class="icon-button">
-          <svg class="icon"><use href="./icons.svg#X" /></svg>
-        </button>
       </div>
-      <h2 id="dialog-heading">Run benchmark</h2>
-      <form id="run-form">
-        <label class="mono" for="confirm-workload">Selected workload</label>
-        <div class="select-wrap">
-          <select id="confirm-workload"></select>
-          <svg class="icon"><use href="./icons.svg#ChevronDown" /></svg>
-        </div>
-        <p id="description"></p>
-        <p class="conditions">
-          One warm-up and three measured passes. This can increase heat and
-          battery use. Results stay in this tab unless you share them.
-        </p>
-        <label class="consent"
-          ><input type="checkbox" id="consent" required /> I agree to run this
-          workload on my device.</label
+      <p id="device-line"></p>
+      <div class="questions">
+        <label class="field"
+          >Operating system<select name="os" id="ad-os" required>
+            <option value="">Select your OS</option>
+          </select></label
         >
-        <button class="primary" id="start" disabled>
-          Start benchmark
-          <svg class="icon"><use href="./icons.svg#ArrowRight" /></svg>
-        </button>
-      </form>
-      <div id="running" hidden>
-        <progress max="3" value="0" aria-label="Measured passes"></progress>
-        <p id="status" role="status"></p>
-        <button id="cancel" type="button">Cancel benchmark</button>
+        <label class="field"
+          >Device type<select name="device" id="ad-device" required>
+            <option value="">Select your device</option>
+            <option value="desktop">Desktop / workstation</option>
+            <option value="laptop">Laptop</option>
+            <option value="handheld">Handheld / phone / tablet</option>
+            <option value="other">Other</option>
+          </select></label
+        >
+        <label class="field"
+          >Where does it happen?<select name="app" required>
+            <option value="">Choose a workload</option>
+            <option value="game">Games</option>
+            <option value="video">Video editing / playback</option>
+            <option value="3d">3D modeling / CAD</option>
+            <option value="general">Everyday apps / desktop</option>
+          </select></label
+        >
+        <label class="field"
+          >What do you notice?<select name="symptom" required>
+            <option value="">Choose the closest symptom</option>
+            <option value="random">Brief, unpredictable hitches</option>
+            <option value="periodic">Regular pauses or uneven motion</option>
+            <option value="first">Stutter on first use or scene load</option>
+            <option value="warm">Slowdowns after a few minutes</option>
+            <option value="slow">Consistently low frame rate</option>
+            <option value="network">Lag only when online</option>
+          </select></label
+        >
+        <label class="field"
+          >How reliable is it?<select name="stability" required>
+            <option value="">Choose a reliability pattern</option>
+            <option value="stable">Stable apart from slowdowns</option>
+            <option value="update">Worse after an update</option>
+            <option value="fade">Runs hot or slows as it warms</option>
+            <option value="crash">Apps freeze or crash</option>
+            <option value="shutdown">
+              Restarts, shuts down or warns of heat
+            </option>
+          </select></label
+        >
+        <label class="field"
+          >What peaks during a dip?<select name="clue">
+            <option value="unknown">I’m not sure</option>
+            <option value="cpu">CPU / one busy core</option>
+            <option value="gpu">Graphics utilization</option>
+            <option value="memory">RAM or video memory</option>
+            <option value="disk">Disk activity</option>
+          </select></label
+        >
+        <label class="field"
+          >Display sync<select name="sync">
+            <option value="unknown">I’m not sure</option>
+            <option value="fixed">Fixed refresh rate</option>
+            <option value="vrr">Variable refresh / FreeSync / G-SYNC</option>
+          </select></label
+        >
+        <label class="field"
+          >Target FPS (optional)<input
+            type="number"
+            name="target"
+            id="ad-target"
+            min="1"
+            max="1000"
+            step="0.01"
+            inputmode="decimal"
+            placeholder="e.g. 60 or 144"
+        /></label>
       </div>
-      <div id="summary" hidden>
-        <p id="message" role="status"></p>
-        <div id="summary-detail"></div>
-        <button id="share-now" class="text-action">Publish result</button>
-        <div class="actions">
-          <button id="again">
-            <svg class="icon"><use href="./icons.svg#RotateCcw" /></svg>Run
-            again
-          </button>
-          <button class="primary" id="see-results">
-            View results
-            <svg class="icon"><use href="./icons.svg#ArrowRight" /></svg>
-          </button>
-        </div>
-      </div>
-    </dialog>
-    <dialog id="scan-dialog" aria-labelledby="scan-title">
-      <h2 id="scan-title">Scan this device?</h2>
-      <p>
-        SuperBench will check the browser, operating system family, logical
-        threads, approximate memory, exposed WebGL graphics adapter, screen
-        size, and refresh timing to help compare systems.
-      </p>
-      <p class="conditions">
-        Exact CPU, RAM, VRAM, OS build and driver details may require manual
-        entry. The scan stays in this tab. You can edit or remove each value
-        before sharing.
-      </p>
       <div class="actions">
-        <button id="manual">Enter manually</button
-        ><button class="primary" id="allow-scan">Allow local scan</button>
+        <button type="submit" class="primary">
+          Build my plan
+          <svg class="icon">
+            <use href="./icons.svg#ArrowRight" />
+          </svg></button
+        ><button type="reset" class="text-action">Reset answers</button>
       </div>
-    </dialog>
-    <dialog id="pixel" aria-label="Screen color test">
-      <div>
-        <button id="next-color">Next color</button
-        ><button id="exit-color">Exit test</button>
-      </div>
-    </dialog>
-    <dialog id="community" aria-labelledby="community-title">
-      <div class="dialog-head">
-        <div class="eyebrow">SuperBench Community</div>
-        <button
-          class="icon-button"
-          id="close-community"
-          aria-label="Close community"
-        >
-          <svg class="icon"><use href="./icons.svg#X" /></svg>
+    </div>
+    <div id="ad-plan" hidden tabindex="-1">
+      <div class="row">
+        <h3 id="ad-heading"></h3>
+        <button type="button" id="ad-export" class="text-action">
+          Download plan
+          <svg class="icon"><use href="./icons.svg#Download" /></svg>
         </button>
       </div>
-      <h2 id="community-title">Sign in</h2>
-      <div id="community-content"></div>
-      <p id="community-status" role="status"></p>
-    </dialog>
-  </body>
-</html>
+      <p id="ad-summary"></p>
+      <ol id="ad-steps"></ol>
+      <p id="ad-retest"></p>
+    </div>
+  </form>
+  <details class="assist-panel" id="frametimes">
+    <summary>Compare 1% lows before and after</summary>
+    <p>
+      Use the same scene, settings and capture tool. Paste one frame-time column
+      per run in milliseconds, without headings. Separate values with spaces,
+      commas or new lines. Use a decimal point. Aim for at least 1,000 frames
+      per run.
+    </p>
+    <form method="dialog" id="frame-form" autocomplete="off">
+      <div class="questions">
+        <label class="field"
+          >Before (ms)<textarea
+            name="before"
+            rows="3"
+            maxlength="600000"
+            spellcheck="false"
+            required
+          ></textarea>
+        </label>
+        <label class="field"
+          >After (ms, optional)<textarea
+            name="after"
+            rows="3"
+            maxlength="600000"
+            spellcheck="false"
+          ></textarea>
+        </label>
+      </div>
+      <div class="actions">
+        <button type="submit">Analyze frames</button
+        ><button class="text-action" type="reset">Clear captures</button>
+      </div>
+      <div role="status" id="frame-output"></div>
+    </form>
+    <p>
+      1% low FPS uses the mean duration of the slowest 1% of frames. P99 is the
+      frame time 99% of frames met or beat. Higher lows and lower P99 indicate
+      smoother delivery. Enter a target FPS above to check missed frame budgets.
+    </p>
+  </details>
+</section>
+<section class="wrap block assist" id="games" aria-labelledby="games-title">
+  <div class="eyebrow">
+    <svg class="icon"><use href="./icons.svg#Gauge" /></svg>Game compatibility
+  </div>
+  <h2 id="games-title">Can I run it?</h2>
+  <p>
+    Check a desktop PC against publisher performance targets. Choose a game,
+    then enter or confirm the exact models in
+    <a href="#device">My device</a>. Try the model suggestions as you type.
+  </p>
+  <div class="assist-panel">
+    <div class="game-top">
+      <label class="field">Game<select id="game-choice"></select></label>
+      <div>
+        <div class="eyebrow">Your device report</div>
+        <p id="game-specs"></p>
+        <a class="text-action" href="#device"
+          >Edit hardware
+          <svg class="icon" aria-hidden="true">
+            <use href="./icons.svg#ArrowUpRight" /></svg
+        ></a>
+      </div>
+    </div>
+    <div class="estimate" role="status">
+      <h3 id="game-heading"></h3>
+      <p id="game-message"></p>
+    </div>
+    <div id="game-tiers"></div>
+    <p id="game-notes"></p>
+    <p>
+      Check the 64-bit Windows, storage and feature requirements separately. We
+      match exact CPU and GPU names from this title’s published tiers and allow
+      parts listed in higher tiers. Laptop variants, unlisted parts and other
+      operating systems need separate verification. Actual FPS and 1% lows
+      depend on the scene and setup.
+    </p>
+    <a
+      id="game-source"
+      class="text-action"
+      target="_blank"
+      rel="noopener noreferrer"
+      >Publisher requirements
+      <svg class="icon" aria-hidden="true">
+        <use href="./icons.svg#ArrowUpRight" /></svg
+    ></a>
+  </div>
+</section>
+<section class="wrap block" id="how">
+  <div class="eyebrow">How it works</div>
+  <h2>How SB1 works</h2>
+  <ol class="steps">
+    <li>
+      <svg class="icon"><use href="./icons.svg#SlidersHorizontal" /></svg>
+      <h3>Pick a workload</h3>
+      <p>
+        Use the full benchmark for an SB1 score. Close background apps and keep
+        your power settings consistent.
+      </p>
+    </li>
+    <li>
+      <svg class="icon"><use href="./icons.svg#Activity" /></svg>
+      <h3>Measure each component</h3>
+      <p>
+        After you approve the run, a local worker warms up once and measures
+        three passes. Keep this tab visible.
+      </p>
+    </li>
+    <li>
+      <svg class="icon"><use href="./icons.svg#ChartNoAxesColumn" /></svg>
+      <h3>Compare scores</h3>
+      <p>
+        SB1 combines three rates relative to fixed references using a geometric
+        mean. Core uses CPU and memory only. Both scales start from a reference
+        of 1,000 points.
+      </p>
+    </li>
+  </ol>
+  <a
+    class="text-action"
+    href="https://github.com/Demetri3/SuperBench/blob/gh-pages/METHODOLOGY.md"
+    rel="noopener noreferrer"
+    target="_blank"
+    >Read the methodology
+    <svg class="icon"><use href="./icons.svg#ArrowUpRight" /></svg
+  ></a>
+</section>
+
+<section class="wrap block faq" id="faq">
+  <div>
+    <div class="eyebrow">FAQ</div>
+    <h2>Quick answers.</h2>
+  </div>
+  <div>
+    <details open>
+      <summary>What does my score mean?</summary>
+      <p>
+        Each test uses the middle of three speeds. If graphics are unavailable,
+        you get a separate Core score based on CPU and memory only. SB1 combines
+        CPU, memory and graphics with equal weight. A score of 2,000 means twice
+        the reference throughput on average across the suite. These scores
+        reflect browser performance. They are not percentiles. Compare scores
+        from the same test only. Graphics FPS describes the WebGL test scene.
+        Actual game performance depends on the game and settings.
+      </p>
+    </details>
+    <details>
+      <summary>Why do my results change between runs?</summary>
+      <p>
+        Device temperature, power mode, browser updates, and other apps can
+        affect the result. For a closer comparison, repeat the same workload
+        under similar conditions and check the spread between passes.
+      </p>
+    </details>
+    <details>
+      <summary>Can I use SuperBench on a phone?</summary>
+      <p>
+        Yes. Open this page in your mobile browser, choose a workload, and keep
+        the tab in the foreground. Graphics support varies by browser, driver,
+        and device.
+      </p>
+    </details>
+    <details>
+      <summary>Why is a graphics test unavailable?</summary>
+      <p>
+        WebGPU compute requires a compatible adapter and browser. WebGL 2
+        rendering requires graphics support in a worker. Try the other graphics
+        workload if one is unavailable. Each reports a different kind of
+        measurement.
+      </p>
+    </details>
+    <details>
+      <summary>Where does my data go?</summary>
+      <p>
+        Measurements run locally after permission. Download your local
+        measurements to keep them. Only results you explicitly publish are saved
+        to the community leaderboard. GitHub Pages and the community service
+        receive ordinary web request information when you visit them.
+      </p>
+    </details>
+    <details>
+      <summary>How do public rankings work?</summary>
+      <p>
+        Choose Publish on a result and sign in with ChatGPT on SuperBench
+        Community. Review the payload and select a public handle. The service
+        recalculates your score, excludes spreads above 20%, and keeps your best
+        eligible result per workload and device class. Earlier submissions win
+        ties. You can delete your entries from your account. These browser
+        results are self-reported.
+      </p>
+    </details>
+    <details>
+      <summary>How do I stop a test?</summary>
+      <p>
+        Select Cancel, press Escape, or switch tabs. SuperBench terminates the
+        worker and discards incomplete measurements. Each workload also has a
+        90-second timeout.
+      </p>
+    </details>
+  </div>
+</section>
+<section class="closing">
+  <div class="wrap">
+    <h2>Ready to test your hardware?</h2>
+    <button data-start class="primary">
+      <svg class="icon"><use href="./icons.svg#Zap" /></svg>Run benchmark
+    </button>
+  </div>
+</section>
+</div></main><div><footer class="wrap">
+  <a class="brand" href="#top"><img src="./icon.svg" alt="" />SuperBench</a>
+  <span>© 2026 <a href="https://github.com/Demetri3">@Demetri3</a></span>
+  <a href="#how">How it works</a><a href="#faq">FAQ</a
+  ><a href="./LICENSE">GPLv3</a>
+  <a href="https://github.com/Demetri3/SuperBench">GitHub</a>
+  <a href="#top">Back to top</a>
+</footer>
+
+<dialog id="runner" aria-labelledby="dialog-heading">
+  <div class="dialog-head">
+    <div class="eyebrow">
+      <svg class="icon"><use href="./icons.svg#Activity" /></svg>Local benchmark
+    </div>
+    <button type="button" id="close" aria-label="Close" class="icon-button">
+      <svg class="icon"><use href="./icons.svg#X" /></svg>
+    </button>
+  </div>
+  <h2 id="dialog-heading">Run benchmark</h2>
+  <form id="run-form">
+    <label class="mono" for="confirm-workload">Selected workload</label>
+    <div class="select-wrap">
+      <select id="confirm-workload"></select>
+      <svg class="icon"><use href="./icons.svg#ChevronDown" /></svg>
+    </div>
+    <p id="description"></p>
+    <p class="conditions">
+      One warm-up and three passes per test. Keep this tab visible and close
+      other apps. Tests can increase heat and battery use. Results stay local
+      until you share them.
+    </p>
+    <label class="consent"
+      ><input type="checkbox" id="scan-with-run" /> Also scan my device locally
+      for comparison</label
+    >
+    <p id="scan-note" hidden>
+      Check device class, model, OS, browser, graphics, memory, threads and
+      display where available. You choose what to share.
+    </p>
+    <button class="primary" id="start">
+      Start benchmark
+    </button>
+  </form>
+  <div id="running" hidden>
+    <progress max="3" value="0" aria-label="Measured passes"></progress>
+    <p id="status" role="status"></p>
+    <button id="cancel" type="button">Cancel benchmark</button>
+  </div>
+  <div id="summary" hidden>
+    <p id="message" role="status"></p>
+    <div id="summary-detail"></div>
+    <button id="share-now" class="text-action">Publish result</button>
+    <div class="actions">
+      <button id="compare-now">Compare</button
+      ><button id="again">
+        <svg class="icon"><use href="./icons.svg#RotateCcw" /></svg>Run again
+      </button>
+      <button class="primary" id="see-results">
+        View results
+      </button>
+    </div>
+  </div>
+</dialog>
+<dialog id="scan-dialog" aria-labelledby="scan-title">
+  <div class="row">
+    <h2 id="scan-title">Scan this device?</h2>
+    <button id="scan-close" class="icon-button" aria-label="Close">
+      <svg class="icon"><use href="./icons.svg#X" /></svg>
+    </button>
+  </div>
+  <p>
+    SuperBench will check the device class, model if available, browser,
+    operating system family, logical threads, approximate memory, exposed WebGL
+    graphics adapter, screen size, and refresh timing to help compare systems.
+  </p>
+  <p class="conditions">
+    Exact CPU, RAM, VRAM, OS build and driver details may require manual entry.
+    The scan stays in this tab. You can edit or remove each value before
+    sharing.
+  </p>
+  <div class="actions">
+    <button id="manual">Enter manually</button
+    ><button class="primary" id="allow-scan">Allow local scan</button>
+  </div>
+</dialog>
+<dialog id="pixel" aria-label="Screen color test">
+  <div>
+    <button id="next-color">Next color</button
+    ><button id="exit-color">Exit test</button>
+  </div>
+</dialog>
+<dialog id="community" aria-labelledby="community-title">
+  <div class="dialog-head">
+    <div class="eyebrow">SuperBench Community</div>
+    <button
+      class="icon-button"
+      id="close-community"
+      aria-label="Close community"
+    >
+      <svg class="icon"><use href="./icons.svg#X" /></svg>
+    </button>
+  </div>
+  <h2 id="community-title">Sign in</h2>
+  <div id="community-content"></div>
+  <p id="community-status" role="status"></p>
+</dialog>
+</div></div></body></html>

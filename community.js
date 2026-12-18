@@ -1,11 +1,13 @@
 import {
-  workloads,
-  fields,
-  median,
-  spread,
-  service,
-  categories,
-} from "./workloads.js";
+  readComparison,
+  points,
+  quality,
+  unpack,
+  composite,
+  suiteFor,
+  BASELINES,
+} from "./score.js";
+import { workloads, fields, median, service, categories } from "./workloads.js";
 
 const get = (id) => document.getElementById(id);
 const hosted = location.origin === service;
@@ -23,7 +25,16 @@ let account;
 let selected = [];
 let board = [];
 let localRuns = [];
+let guest;
 let requestVersion = 0;
+
+const pointLabel = (id, raw) =>
+  points(id, raw) +
+  (id === "sb1" ? " SB1 pts" : id === "core1" ? " Core pts" : " pts");
+const resultLabel = (id, raw) =>
+  pointLabel(id, raw) +
+  (suiteFor(id) ? "" : " · " + format(raw) + " " + workloads[id][2]);
+const suggestedClass = () => get("device-class").value;
 
 function element(tag, label = "", style = "") {
   const el = document.createElement(tag);
@@ -75,27 +86,31 @@ function makeTable(target, columns) {
 function localEntry(sample) {
   const index = localRuns.indexOf(sample);
   return {
-    id: "local-" + index,
-    handle: "Local run " + (index + 1),
+    id: sample === guest ? "shared" : "local-" + index,
+    handle: sample === guest ? "Shared run" : "Local run " + (index + 1),
     score: sample.median,
     workload: sample.workload,
     passes: sample.passes,
     specs: {},
-    category: boardDevice.value,
+    category:
+      sample === guest
+        ? "Shared · unverified"
+        : get("device-class").value || "This device",
   };
 }
 function showLocalOptions() {
   const options = get("local-options");
   options.replaceChildren();
   const runs = localRuns.filter((s) => s.workload === boardTest.value);
+  if (guest?.workload === boardTest.value) runs.unshift(guest);
   options.hidden = !runs.length;
   if (!runs.length) return;
-  options.append(element("span", "Compare local runs"));
+  options.append(element("span", "Compare runs"));
   for (const sample of runs) {
     const entry = localEntry(sample);
     const index = selected.findIndex((s) => s.id === entry.id);
     const option = button(
-      entry.handle + " · " + format(entry.score),
+      entry.handle + " · " + pointLabel(entry.workload, entry.score),
       () => {
         if (index < 0) selected.push(entry);
         else selected.splice(index, 1);
@@ -117,11 +132,24 @@ function renderComparison() {
     "Measurement",
     ...selected.map((r) => r.handle),
   ]);
-  const unit = workloads[selected[0].workload][2];
-  addRow(rows, [
-    "Median",
-    ...selected.map((r) => format(r.score) + " " + unit),
-  ]);
+  addRow(rows, ["Device", ...selected.map((r) => r.category)]);
+  const id = selected[0].workload;
+  const unit = workloads[id][2];
+  addRow(rows, ["Score", ...selected.map((r) => pointLabel(id, r.score))]);
+  if (suiteFor(id)) {
+    suiteFor(id).forEach((key, i) =>
+      addRow(rows, [
+        workloads[key][0],
+        ...selected.map((r) =>
+          resultLabel(key, unpack(r.passes, id)[i].median),
+        ),
+      ]),
+    );
+  } else
+    addRow(rows, [
+      "Median",
+      ...selected.map((r) => format(r.score) + " " + unit),
+    ]);
   addRow(rows, [
     "Vs. first",
     ...selected.map((r, i) =>
@@ -130,13 +158,14 @@ function renderComparison() {
         : "Baseline",
     ),
   ]);
-  addRow(rows, [
-    "Passes",
-    ...selected.map((r) => r.passes.map(format).join(" / ")),
-  ]);
+  if (!suiteFor(id))
+    addRow(rows, [
+      "Passes",
+      ...selected.map((r) => r.passes.map(format).join(" / ")),
+    ]);
   addRow(rows, [
     "Spread",
-    ...selected.map((r) => format(spread(r.passes) * 100) + "%"),
+    ...selected.map((r) => format(quality(r.workload, r.passes) * 100) + "%"),
   ]);
   for (const [key, label] of Object.entries(fields)) {
     if (selected.some((r) => r.specs[key]))
@@ -149,8 +178,15 @@ function renderComparison() {
         ),
       ]);
   }
-  if (selected.length === 1)
-    addRow(rows, ["Compare", "Choose another result above to compare."]);
+  if (selected.length === 1) {
+    const ratio = suiteFor(id)
+      ? selected[0].score / 1000
+      : selected[0].score / BASELINES[id];
+    addRow(rows, [
+      "Vs. reference",
+      ratio.toFixed(2) + "× the 1,000-point baseline",
+    ]);
+  }
 }
 function displayBoard() {
   const container = get("board");
@@ -174,13 +210,13 @@ function displayBoard() {
     matches.length +
     " of " +
     board.length +
-    " ranked users · top 100 per category";
-  const unit = workloads[boardTest.value][2];
+    " ranked users · top 100 for these filters";
+
   const table = makeTable(container, [
     "Rank",
     "Member",
     "System",
-    "Median",
+    "Score",
     "Spread",
     "Compare",
   ]);
@@ -189,7 +225,10 @@ function displayBoard() {
     identity.append(
       element("small", new Date(entry.created).toLocaleDateString()),
     );
-    const system = element("span", entry.specs.cpu?.value || entry.category);
+    const system = element(
+      "span",
+      entry.specs.model?.value || entry.specs.cpu?.value || entry.category,
+    );
     system.append(
       element(
         "small",
@@ -214,8 +253,8 @@ function displayBoard() {
       "#" + entry.rank,
       identity,
       system,
-      format(entry.score) + " " + unit,
-      format(spread(entry.passes) * 100) + "%",
+      resultLabel(entry.workload, entry.score),
+      format(quality(entry.workload, entry.passes) * 100) + "%",
       toggle,
     ]);
   }
@@ -223,7 +262,9 @@ function displayBoard() {
 async function loadBoard(local = null) {
   if (measuring()) return;
   const version = ++requestVersion;
-  selected = local ? [{ ...local, category: boardDevice.value }] : [];
+  selected = local ? [local] : [];
+  if (guest?.workload === boardTest.value && local?.id !== "shared")
+    selected.push(localEntry(guest));
   renderComparison();
   board = [];
   get("board").replaceChildren();
@@ -252,10 +293,43 @@ async function loadBoard(local = null) {
   }
 }
 export function compareLocal(sample) {
+  search.value = "";
   boardTest.value = sample.workload;
   const local = localEntry(sample);
   loadBoard(local);
   get("rankings").scrollIntoView();
+}
+export function offerLink(sample) {
+  dialog("Share a comparison");
+  const url = new URL(location.pathname, location.origin);
+  url.hash =
+    "compare=" +
+    encodeURIComponent(JSON.stringify([sample.workload, sample.passes]));
+  const input = element("input");
+  input.readOnly = true;
+  input.value = url.href;
+  input.onclick = () => input.select();
+  content.append(
+    element("p", resultLabel(sample.workload, sample.median)),
+    element(
+      "p",
+      "Anyone with this link can compare your test and raw measurements. It contains no account or device details and doesn’t publish to rankings.",
+    ),
+    field("Comparison link", input),
+    button(
+      "Copy link",
+      async () => {
+        try {
+          await navigator.clipboard.writeText(input.value);
+          status("Comparison link copied.");
+        } catch {
+          input.select();
+          status("Select and copy the link above.");
+        }
+      },
+      "primary",
+    ),
+  );
 }
 async function api(path, method = "GET", data) {
   const response = await fetch("/api/" + path, {
@@ -392,9 +466,7 @@ export async function showAccount() {
           "p",
           title +
             " · " +
-            format(entry.score) +
-            " " +
-            unit +
+            resultLabel(entry.workload, entry.score) +
             " · " +
             entry.category,
         ),
@@ -449,12 +521,11 @@ function validDraft(data) {
       (!data.kind &&
         Object.hasOwn(workloads, data.workload) &&
         Array.isArray(data.passes) &&
-        data.passes.length === 3 &&
         data.passes.every((n) => Number.isFinite(n) && n > 0 && n <= 1e10) &&
-        spread(data.passes) <= 0.2 &&
+        quality(data.workload, data.passes) <= 0.2 &&
         Number.isFinite(data.duration_ms) &&
         data.duration_ms > 0 &&
-        data.duration_ms <= 90000)) &&
+        data.duration_ms <= 90000 * (suiteFor(data.workload)?.length || 1))) &&
     categories.includes(data.category) &&
     data.specs &&
     Object.entries(data.specs).every(
@@ -491,10 +562,21 @@ function review(draft) {
   else {
     const [, title, unit] = workloads[draft.workload];
     content.append(
-      element("p", title + " · " + format(median(draft.passes)) + " " + unit),
+      element(
+        "p",
+        title +
+          " · " +
+          resultLabel(
+            draft.workload,
+            suiteFor(draft.workload)
+              ? composite(unpack(draft.passes, draft.workload), draft.workload)
+              : median(draft.passes),
+          ),
+      ),
     );
   }
   const category = element("select");
+  category.append(new Option("Select your device class", ""));
   for (const name of categories) category.append(categoryOption(name));
   category.value = draft.category;
   content.append(field("Device class", category));
@@ -523,7 +605,7 @@ function review(draft) {
       content.append(label);
     }
   }
-  const id = crypto.randomUUID();
+  const id = posting ? crypto.randomUUID() : null;
   function payload() {
     const specs = {};
     for (const [key, checkbox] of selected)
@@ -574,6 +656,11 @@ function review(draft) {
       : "Continue to community",
     async () => {
       if (!check.checked) return;
+      if (!category.value) {
+        status("Select your device class.");
+        category.focus();
+        return;
+      }
       const data = payload();
       if (privateDevice && !Object.keys(data.specs).length) {
         status("Select at least one field to save.");
@@ -639,6 +726,7 @@ function review(draft) {
   );
   content.append(details, note, submit);
   const update = () => {
+    status("");
     preview.textContent = JSON.stringify(payload(), null, 2);
     check.checked = false;
     submit.disabled = true;
@@ -653,11 +741,11 @@ export function offerPublication(sample) {
     workload: sample.workload,
     passes: sample.passes,
     duration_ms: sample.duration_ms,
-    category: boardDevice.value,
+    category: suggestedClass(),
     specs: deviceReport(),
   });
 }
-export async function initCommunity(report, isMeasuring, runs) {
+export async function initCommunity(report, isMeasuring, runs, prepare) {
   localRuns = runs;
   document.addEventListener("result-added", showLocalOptions);
   deviceReport = report;
@@ -668,11 +756,12 @@ export async function initCommunity(report, isMeasuring, runs) {
       status("Enter at least one detail or approve a local device scan first.");
       return;
     }
-    review({ kind: "device", category: boardDevice.value, specs });
+    review({ kind: "device", category: suggestedClass(), specs });
   };
   measuring = isMeasuring;
   for (const [id, [group, title]] of Object.entries(workloads))
     boardTest.append(new Option(group + " · " + title, id));
+  boardDevice.append(new Option("All devices", "All"));
   for (const category of categories)
     boardDevice.append(categoryOption(category));
   boardTest.onchange = () => loadBoard();
@@ -698,6 +787,44 @@ export async function initCommunity(report, isMeasuring, runs) {
     }
   });
   observer.observe(get("rankings"));
+  if (location.hash.startsWith("#compare=")) {
+    guest = readComparison(location.hash);
+    history.replaceState(null, "", location.pathname);
+    if (guest) {
+      boardTest.value = guest.workload;
+      loadBoard();
+      dialog("Shared benchmark");
+      content.append(
+        element(
+          "p",
+          workloads[guest.workload][1] +
+            " · " +
+            resultLabel(guest.workload, guest.median),
+        ),
+        element(
+          "p",
+          "This result came from a link. The score was recalculated locally from unverified measurements. Run the same test to compare your device.",
+        ),
+        button(
+          "Run this test",
+          () => {
+            panel.close();
+            prepare(guest.workload);
+          },
+          "primary",
+        ),
+        button("View comparison", () => {
+          panel.close();
+          get("rankings").scrollIntoView();
+        }),
+      );
+    } else {
+      dialog("Comparison unavailable");
+      status(
+        "The link is incomplete or uses an unsupported benchmark version.",
+      );
+    }
+  }
   if (!hosted) return;
   let draft;
   try {

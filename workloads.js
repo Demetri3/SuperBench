@@ -1,4 +1,16 @@
 export const workloads = {
+  sb1: [
+    "System",
+    "Full benchmark",
+    "points",
+    "Tests CPU integer speed, memory copy bandwidth and WebGL 2 graphics. A complete run gives you one SB1 score.",
+  ],
+  core1: [
+    "System",
+    "Core benchmark",
+    "points",
+    "Tests CPU and memory without graphics. Core scores have a separate ranking for browsers without WebGL 2.",
+  ],
   "cpu-int-v1": [
     "CPU",
     "Integer throughput",

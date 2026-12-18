@@ -2,7 +2,17 @@
 
 [Run a benchmark](https://demetri3.github.io/SuperBench/) · [SuperBench Community](https://superbench-community.shinygrain16.chatgpt.site) · [Main project](https://github.com/Demetri3/SuperBench)
 
-Run CPU, GPU and memory workloads, scan a device with permission, inspect display colors, and compare results. Every run uses a warm-up and three measured passes. Leaving the tab or canceling stops the worker. Download the JSON before closing the tab to keep local measurements.
+**Run benchmark** measures CPU, memory and WebGL 2 performance on desktop and mobile. Each test warms up and records three passes. Keep the tab visible. Closing the dialog, canceling, or leaving the tab stops a run. Download JSON to retain measurements after closing the tab.
+
+## Understand and compare your score
+
+- **SB1** gives equal weight to CPU integer throughput, memory copy bandwidth and synchronized WebGL 2 rendering. Each three-pass median is divided by a fixed reference rate. The geometric mean of the ratios is multiplied by 1,000 and rounded once. An SB1 score of 1,500 indicates 1.5 times the reference performance across this suite.
+- **Core** uses the same CPU and memory tests on a separate scale. Select Core directly or use the automatic fallback when WebGL 2 cannot finish. Compare Core with Core and SB1 with SB1.
+- **Individual tests** retain their raw speeds and versioned rankings. Open Raw measurements on a suite to inspect every pass. Results describe the browser environment and cannot predict a particular game's frame rate.
+- **Compare** opens the public board with your local run selected. Pick up to three other compatible runs. For a private comparison between devices, use **Results → Share link**. Anyone with that link can read the test ID and rates. The receiving page recalculates the score and offers the same test. No account, device profile or publication is required.
+- **Scan device** asks permission before reading browser-exposed details. You can also request a scan in the start dialog. Estimates are labeled, manual edits are preserved, and specifications never affect points.
+
+See [methodology and scale constants](METHODOLOGY.md) for the formulas, limitations and reference sources.
 
 ## Investigate stutter
 
@@ -15,7 +25,7 @@ The advisor uses local rules. It does not call an AI provider, upload your answe
 
 ## Motion and apps
 
-The animated terrain and scroll reveals pause automatically during tests. Choose **Pause motion** in the hero to turn motion off in this tab, or use the system reduced-motion setting.
+The animated landscape pauses automatically during tests. Choose **Pause animation** in the hero to turn motion off in this tab, or use the system reduced-motion setting.
 
 The [Windows and Android test clients](https://github.com/Demetri3/SuperBench/tree/main/native/apps) share these workloads. Measurements come from the platform WebView. Device fields can also come from supported operating system APIs. These labels indicate the source claimed by the client.
 
@@ -27,17 +37,23 @@ Choose **Save to account** to store a private device independently of a benchmar
 2. Choose the correct device class and inspect the exact data. Hardware fields are optional. Select only the fields you want to share.
 3. Approve the transfer to SuperBench Community, then sign in with ChatGPT. The selected draft crosses in a URL fragment and stays in session storage during sign-in.
 4. Choose a public handle, review the data again and approve publication. Your public entry includes the handle, device class, workload, measurements, duration, submission time, and any hardware details you selected.
-5. In **Rankings**, filter by workload and device class and choose up to four results. The leaderboard calculates each user's best eligible median and breaks ties by the earliest submission and then its ID. Scores are self-reported. A public handle, exact browser measurements and selected device details may distinguish a user.
+5. In **Rankings**, filter by workload and device class and choose up to four results. The leaderboard calculates each user's best eligible score and breaks ties by the earliest submission and then its ID. Scores are self-reported. A public handle, exact browser measurements and selected device details may distinguish a user.
 6. On the Community site, open your account to delete individual results or remove your handle and all public entries.
 
 The GitHub Pages branch serves static files. The companion site uses ChatGPT sign-in, a Cloudflare Worker, and a D1 database. Signed-in sessions are scoped to the community domain. The original FastAPI project and its accounts are separate.
 
 ## Development
 
-Serve this directory over HTTP to test local features.
+The public site uses Next.js static generation. The React page and shared HTML templates live under `web/`. The build writes `index.html` at the root for GitHub Pages. Browser modules run directly, with the Next.js client runtime disabled to avoid hydration work during testing. Commit the regenerated HTML whenever the page source changes.
+
+The [SCSKiller](https://scskiller.com/) reference inspired the large headline and instrument layout. [Speedometer](https://browserbench.org/Speedometer3.1/) informed the short start flow and expandable measurement details. The [Next.js static export guide](https://nextjs.org/docs/app/guides/static-exports) describes the deployment model. Motion respects reduced-motion preferences and has an explicit pause control following [W3C guidance](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html).
+
+Use Node.js 24 and serve the repository root over HTTP for local testing.
 
 ```sh
-node --test advisor.test.mjs  # Node 24
+npm ci --prefix web
+npm run build --prefix web
+node --test *.test.mjs
 python3 -m http.server 3000
 ```
 

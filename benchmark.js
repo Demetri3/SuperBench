@@ -1,9 +1,19 @@
+import {
+  points,
+  unpack,
+  composite,
+  quality,
+  suiteFor,
+  SCORE_VERSION,
+} from "./score.js";
+import { scanDevice } from "./device.js";
 import { initMotion } from "./motion.js";
 import { initAdvisor } from "./advisor.js";
-import { workloads, median, fields, spread } from "./workloads.js";
+import { workloads, median, fields, categories } from "./workloads.js";
 import {
   initCommunity,
   offerPublication,
+  offerLink,
   compareLocal,
   showAccount,
 } from "./community.js";
@@ -14,11 +24,11 @@ const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
 const fmt = (value) => number.format(value);
 const form = get("run-form");
 const runner = get("runner");
-const select = get("workload");
+
 const confirmSelect = get("confirm-workload");
 const passCount = 3;
 let active;
-let current = "cpu-int-v1";
+let current = "sb1";
 
 const menu = document.querySelector(".menu");
 function toggleMenu(open) {
@@ -31,9 +41,15 @@ function toggleMenu(open) {
 }
 menu.onclick = () => toggleMenu(menu.getAttribute("aria-expanded") !== "true");
 document.addEventListener("click", (event) => {
-  if (!menu.contains(event.target)) toggleMenu(false);
+  if (!menu.contains(event.target) && !event.target.closest("#tools summary"))
+    toggleMenu(false);
+  if (!event.target.closest("#tools summary")) get("tools").open = false;
 });
+document.querySelector('[href="#frametimes"]').onclick = () => {
+  get("frametimes").open = true;
+};
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") get("tools").open = false;
   if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
     toggleMenu(false);
     menu.focus();
@@ -55,28 +71,12 @@ function icon(name) {
   return svg;
 }
 function setWorkload(id) {
-  const [category, , unit, description] = workloads[id];
   current = id;
-  get("unit").textContent = unit;
-  select.replaceChildren();
-  for (const [key, [group, title]] of Object.entries(workloads)) {
-    if (group === category) select.add(new Option(title, key));
-  }
-  select.value = id;
   confirmSelect.value = id;
-  document
-    .querySelectorAll("[data-category]")
-    .forEach((b) =>
-      b.setAttribute("aria-pressed", String(b.dataset.category === category)),
-    );
-  get("description").textContent = description;
-  get("setup").hidden = false;
-  get("outcome").hidden = true;
-  get("state").textContent = "Ready";
-  get("console-heading").lastChild.textContent = "Benchmark setup";
-  get("consent").checked = false;
-  get("start").disabled = true;
+  get("description").textContent = workloads[id][3];
 }
+confirmSelect.add(new Option("Full benchmark · SB1", "sb1"));
+confirmSelect.add(new Option("Core benchmark · CPU + memory", "core1"));
 for (const tab of document.querySelectorAll("[data-category]")) {
   const category = tab.dataset.category;
   const group = node("div", "", "group");
@@ -95,19 +95,13 @@ for (const tab of document.querySelectorAll("[data-category]")) {
     button.onclick = () => prepare(id);
     group.append(button);
   }
-  tab.onclick = () => setWorkload(options.firstElementChild.value);
+  tab.onclick = () => prepare(options.firstElementChild.value);
   confirmSelect.append(options);
   get("catalog").append(group);
 }
-setWorkload(current);
-select.onchange = () => setWorkload(select.value);
 confirmSelect.onchange = () => setWorkload(confirmSelect.value);
-get("change").onclick = () => {
-  setWorkload(current);
-  select.focus();
-};
-get("consent").onchange = () => {
-  get("start").disabled = !get("consent").checked;
+get("scan-with-run").onchange = (event) => {
+  get("scan-note").hidden = !event.target.checked;
 };
 function stage(name, heading) {
   for (const id of ["run-form", "running", "summary"])
@@ -117,17 +111,22 @@ function stage(name, heading) {
 function prepare(id) {
   if (active) return;
   setWorkload(id);
+  get("scan-with-run").checked = false;
+  get("scan-note").hidden = true;
   stage("run-form", "Run benchmark");
   if (!runner.open) runner.showModal();
   confirmSelect.focus();
 }
 document
   .querySelectorAll("[data-start]")
-  .forEach((b) => (b.onclick = () => prepare(current)));
+  .forEach((b) => (b.onclick = () => prepare("sb1")));
 function stop() {
   if (!active) return;
   clearTimeout(active.timeout);
-  active.worker.terminate();
+  active.worker?.terminate();
+  document.body.classList.remove("testing");
+  get("progress-arc").removeAttribute("stroke-dasharray");
+  updateDial(results.at(-1));
   active = undefined;
   document.dispatchEvent(new CustomEvent("measurement", { detail: false }));
 }
@@ -137,9 +136,16 @@ function finish(message, sample) {
   get("message").textContent = message;
   get("summary-detail").replaceChildren();
   get("see-results").hidden = !sample;
+  get("compare-now").hidden = !sample;
   if (!sample) get("share-now").hidden = true;
+  else
+    get("compare-now").onclick = () => {
+      runner.close();
+      compareLocal(sample);
+    };
   if (sample) get("summary-detail").append(score(sample), bars(sample));
-  get("again").focus();
+  get("dialog-heading").tabIndex = -1;
+  get("dialog-heading").focus();
 }
 get("close").onclick = () => {
   stop();
@@ -161,56 +167,111 @@ document.addEventListener("visibilitychange", () => {
     finish("The tab became hidden. Keep it visible during the next run.");
 });
 
+function updateDial(sample) {
+  get("dial-value").textContent = sample ? String(sample.points) : "Ready";
+  get("dial-caption").textContent = !sample
+    ? "Full benchmark"
+    : sample.workload === "sb1"
+      ? "SB1 points"
+      : sample.workload === "core1"
+        ? "Core points"
+        : workloads[sample.workload][0] + " points";
+}
 function score(sample) {
   const label = node("div", "", "score");
-  label.append(node("strong", fmt(sample.median)), sample.unit);
+  label.append(
+    node("strong", String(sample.points)),
+    sample.workload === "sb1"
+      ? "SB1 points"
+      : sample.workload === "core1"
+        ? "Core points"
+        : "points",
+  );
   return label;
 }
 function bars(sample) {
   const chart = node("div", "", "bars");
-  sample.passes.forEach((value, index) => {
+  const full = suiteFor(sample.workload);
+  const items = full
+    ? unpack(sample.passes, sample.workload)
+    : sample.passes.map((median, i) => ({
+        workload: sample.workload,
+        median,
+        i,
+      }));
+  const values = items.map((r) =>
+    full ? points(r.workload, r.median) : r.median,
+  );
+  if (full)
+    chart.append(
+      node(
+        "small",
+        (sample.points / 1000).toFixed(2) + "× the reference performance",
+      ),
+    );
+  if (!full)
+    chart.append(
+      node("small", "Median · " + fmt(sample.median) + " " + sample.unit),
+    );
+  items.forEach((item, index) => {
     const row = node("div", "", "bar-row");
     const track = node("div", "", "bar-track");
     const fill = node("div", "", "bar-fill");
-    fill.style.width = (100 * value) / Math.max(...sample.passes) + "%";
+    fill.style.width = (100 * values[index]) / Math.max(...values) + "%";
     track.append(fill);
     row.append(
-      node("span", "Pass " + (index + 1)),
+      node("span", full ? workloads[item.workload][0] : "Pass " + (index + 1)),
       track,
-      node("span", fmt(value)),
+      node("span", full ? values[index] + " pts" : fmt(values[index])),
     );
     chart.append(row);
   });
+  if (full) {
+    const details = node("details");
+    details.append(node("summary", "Raw measurements"));
+    for (const r of items)
+      details.append(
+        node(
+          "p",
+          workloads[r.workload][1] +
+            " · " +
+            r.passes.map(fmt).join(" / ") +
+            " " +
+            workloads[r.workload][2],
+        ),
+      );
+    chart.append(details);
+  }
   return chart;
 }
-function record(id, result) {
+function record(id, batches, unavailable) {
   const [category, title, unit] = workloads[id];
-  const values = result.passes;
+  const values = batches.flatMap((batch) => batch.passes);
+  const rate = suiteFor(id)
+    ? composite(unpack(values, id), id)
+    : median(values);
+  const index = points(id, rate);
+  if (!index || !Number.isFinite(quality(id, values)))
+    return finish("Invalid timing. Close background apps and try again.");
   const sample = {
     workload: id,
     unit,
-    median: median(values),
+    median: rate,
+    points: index,
     passes: values,
-    duration_ms: result.duration_ms,
-    frame_times_ms: result.frames,
+    duration_ms: batches.reduce((sum, b) => sum + b.duration_ms, 0),
+    frame_times_ms: batches.flatMap((b) => b.frames),
     measured_at: new Date().toISOString(),
   };
   const previous = results.findLast((s) => s.workload === id);
   results.push(sample);
   document.dispatchEvent(new Event("result-added"));
-  get("share-now").hidden = spread(values) > 0.2;
+  const variation = quality(id, values);
+  get("share-now").hidden = variation > 0.2;
   get("share-now").onclick = () => {
     runner.close();
     offerPublication(sample);
   };
-  get("setup").hidden = true;
-  get("outcome").hidden = false;
-  get("state").textContent = "Complete";
-  get("console-heading").lastChild.textContent = "Latest result";
-  get("latest-name").textContent = title + " · median";
-  get("latest").textContent = fmt(sample.median);
-  get("latest-unit").textContent = unit;
-  get("latest-bars").replaceChildren(bars(sample));
   get("count").hidden = false;
   get("count").textContent = results.length;
   get("empty-results").hidden = true;
@@ -218,13 +279,18 @@ function record(id, result) {
   const card = node("article", "", "result");
   const details = node("div");
   const controls = node("div", "", "actions");
-  const quality = spread(values);
   details.append(
     node("h3", category + " · " + title),
     score(sample),
     node(
       "small",
-      "Run " + results.length + " · " + fmt(quality * 100) + "% spread",
+      "Run " +
+        results.length +
+        " · " +
+        fmt(variation * 100) +
+        "% " +
+        (suiteFor(id) ? "max " : "") +
+        "spread",
     ),
   );
   if (previous) {
@@ -236,62 +302,124 @@ function record(id, result) {
       ),
     );
   }
-  const retry = node("button", "Repeat", "text-action");
-  retry.onclick = () => prepare(id);
-  const compare = node("button", "Compare", "text-action");
-  compare.onclick = () => compareLocal(sample);
-  controls.append(retry, compare);
-  if (quality <= 0.2) {
-    const publish = node("button", "Publish result", "text-action");
-    publish.onclick = () => offerPublication(sample);
-    controls.append(publish);
-  } else
-    details.append(
-      node("p", "Spread exceeds 20%. Repeat for leaderboard eligibility."),
-    );
+  for (const [name, action] of [
+    ["Repeat", () => prepare(id)],
+    ["Compare", () => compareLocal(sample)],
+    ["Share link", () => offerLink(sample)],
+    ["Publish result", () => offerPublication(sample)],
+  ]) {
+    if (name === "Publish result" && variation > 0.2) continue;
+    const button = node("button", name, "text-action");
+    button.onclick = action;
+    controls.append(button);
+  }
+  const warning =
+    variation > 0.2
+      ? "Spread exceeds 20%. Repeat for leaderboard eligibility."
+      : "";
+  if (warning) details.append(node("p", warning));
   details.append(controls);
   card.append(details, bars(sample));
   get("records").prepend(card);
-  finish(title + " · median across three passes", sample);
+  finish(
+    [
+      unavailable ||
+        title +
+          " · " +
+          fmt(variation * 100) +
+          "% " +
+          (suiteFor(id) ? "max " : "") +
+          "spread",
+      warning,
+    ]
+      .filter(Boolean)
+      .join(" "),
+    sample,
+  );
 }
-form.onsubmit = (event) => {
-  event.preventDefault();
-  if (active || !get("consent").checked || document.hidden) return;
-  const id = current;
-  stage("running", workloads[id][1]);
-  const progress = runner.querySelector("progress");
-  progress.value = 0;
-  get("status").textContent = "Warming up…";
-  get("cancel").focus();
-  let worker;
-  try {
-    worker = new Worker(new URL("./bench-worker.js", import.meta.url));
-  } catch {
-    finish("This browser could not start the worker.");
-    return;
-  }
-  document.dispatchEvent(new CustomEvent("measurement", { detail: true }));
-  active = {
-    worker,
-    timeout: setTimeout(
-      () => finish("The workload reached its 90-second limit."),
+function measure(run, id, offset, total) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL("./bench-worker.js", import.meta.url));
+    run.worker = worker;
+    const end = (error, batch) => {
+      if (active !== run || run.worker !== worker) return;
+      clearTimeout(run.timeout);
+      worker.terminate();
+      run.worker = null;
+      if (error) reject(Error(error));
+      else resolve(batch);
+    };
+    const update = (pass) => {
+      const count = offset + pass;
+      const percent = Math.round((count / total) * 100);
+      const progress = runner.querySelector("progress");
+      progress.max = total;
+      progress.value = count;
+      get("status").textContent =
+        workloads[id][1] +
+        " · " +
+        (pass ? "Pass " + pass + " of 3" : "Warming up…");
+      get("dial-value").textContent = percent + "%";
+      get("dial-caption").textContent = workloads[id][0];
+      get("progress-arc").setAttribute("stroke-dasharray", percent + " 100");
+    };
+    update(0);
+    run.timeout = setTimeout(
+      () => end("The workload reached its 90-second limit."),
       90000,
-    ),
-  };
-  worker.onmessage = ({ data }) => {
-    if (active?.worker !== worker) return;
-    if (data.error) finish(data.error);
-    else if (data.result) record(id, data.result);
-    else {
-      progress.value = data.progress;
-      get("status").textContent = "Pass " + data.progress + " of 3 complete.";
+    );
+    worker.onmessage = ({ data }) => {
+      if (active !== run || run.worker !== worker) return;
+      if (data.error || data.result) end(data.error, data.result);
+      else update(data.progress);
+    };
+    worker.onerror = () =>
+      end("This browser could not run the selected workload.");
+    worker.postMessage({ id, passes: passCount });
+  });
+}
+form.onsubmit = async (event) => {
+  event.preventDefault();
+  if (active || document.hidden) return;
+  const run = (active = {});
+  const id = current;
+  const plan = suiteFor(id) || [id];
+  stage("running", workloads[id][1]);
+  get("status").textContent = "Preparing…";
+  runner.querySelector("progress").value = 0;
+  get("cancel").focus();
+  document.body.classList.add("testing");
+  document.dispatchEvent(new CustomEvent("measurement", { detail: true }));
+  const batches = [];
+  try {
+    if (get("scan-with-run").checked) {
+      const data = await scanDevice();
+      if (active !== run) return;
+      applyScan(data);
     }
-  };
-  worker.onerror = () => {
-    if (active?.worker === worker)
-      finish("The selected workload is unavailable in this browser.");
-  };
-  worker.postMessage({ id, passes: passCount });
+    for (const task of plan) {
+      const batch = await measure(
+        run,
+        task,
+        batches.length * passCount,
+        plan.length * passCount,
+      );
+      if (active !== run) return;
+      batches.push(batch);
+    }
+    record(id, batches);
+  } catch (error) {
+    if (active !== run) return;
+    // Keep finished components if the GPU is unsupported. Never substitute a
+    // synthetic GPU score or mix partial results with complete SB1 runs.
+    if (id === "sb1" && batches.length === 2) {
+      const message =
+        "WebGL 2 couldn’t finish. This Core score covers CPU and memory only. Compare it with other Core results.";
+      record("core1", batches, message);
+      get("dialog-heading").textContent = "Core benchmark complete";
+    } else
+      finish(error.message || "The test stopped. Try an individual workload.");
+  }
 };
 function download(filename, data) {
   const url = URL.createObjectURL(
@@ -305,7 +433,8 @@ function download(filename, data) {
 }
 get("export").onclick = () =>
   download("superbench-results.json", {
-    schema_version: 1,
+    schema_version: 2,
+    scoring: SCORE_VERSION,
     edition: "github-pages",
     results,
   });
@@ -339,83 +468,64 @@ function report() {
       ]),
   );
 }
-async function estimateRefresh() {
-  const times = [];
-  return new Promise((resolve) => {
-    let frame;
-    const done = () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(timer);
-      if (times.length < 5) return resolve(null);
-      const ms = (times.at(-1) - times[0]) / (times.length - 1);
-      resolve(ms > 0 ? Math.round(1000 / ms) + " Hz" : null);
-    };
-    const timer = setTimeout(done, 1200);
-    const tick = (stamp) => {
-      times.push(stamp);
-      if (times.length === 18) done();
-      else frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-  });
+const deviceClass = get("device-class");
+deviceClass.add(new Option("Choose device class", ""));
+for (const category of categories)
+  deviceClass.add(new Option(category, category));
+deviceClass.onchange = () => {
+  get("class-source").textContent = deviceClass.value
+    ? "User-entered"
+    : "Select your device";
+};
+function applyScan({ specs, category }) {
+  for (const key of Object.keys(inputs)) {
+    if (inputs[key].note.textContent !== "User-entered")
+      setField(key, specs[key]?.value, specs[key]?.source);
+  }
+  if (get("class-source").textContent !== "User-entered") {
+    deviceClass.value = category || "";
+    get("class-source").textContent = category
+      ? "Estimated · confirm before sharing"
+      : "Select your device";
+  }
+  refreshAdvisor();
 }
 document
   .querySelectorAll("[data-scan]")
   .forEach((b) => (b.onclick = () => get("scan-dialog").showModal()));
+get("scan-close").onclick = () => get("scan-dialog").close();
 get("manual").onclick = () => {
   get("scan-dialog").close();
   get("device").scrollIntoView();
 };
 get("allow-scan").onclick = async () => {
-  const button = get("allow-scan");
+  const button = get("allow-scan"),
+    scan = get("scan-dialog");
   button.disabled = true;
   button.textContent = "Scanning…";
-  const scan = get("scan-dialog");
-  const detected = {};
+  document.dispatchEvent(new CustomEvent("measurement", { detail: true }));
   try {
-    detected.threads = navigator.hardwareConcurrency;
-    if (navigator.deviceMemory)
-      detected.ram = "≈ " + navigator.deviceMemory + " GB";
-    detected.display = screen.width + " × " + screen.height + " CSS px";
-    detected.os =
-      navigator.userAgentData?.platform ||
-      navigator.userAgent.match(
-        /Android|iPhone OS|iPad|Windows|Mac OS X|Linux/,
-      )?.[0];
-    detected.browser = navigator.userAgent
-      .match(/(?:Edg|Firefox|Chrome|Version)\/[\d.]+/g)
-      ?.at(-1);
-    const gl = document.createElement("canvas").getContext("webgl2");
-    if (gl) {
-      const info = gl.getExtension("WEBGL_debug_renderer_info");
-      if (info) detected.gpu = gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-    }
-  } catch {
-    /* Some browsers restrict graphics inspection. */
+    const data = await scanDevice();
+    if (!scan.open) return;
+    applyScan(data);
+    scan.close();
+    get("device").scrollIntoView();
+  } finally {
+    if (!active)
+      document.dispatchEvent(new CustomEvent("measurement", { detail: false }));
+    button.disabled = false;
+    button.textContent = "Allow local scan";
   }
-  detected.refresh = await estimateRefresh();
-  button.disabled = false;
-  button.textContent = "Allow local scan";
-  if (!scan.open) return;
-  for (const [key, value] of Object.entries(detected)) {
-    if (value && inputs[key].note.textContent !== "User-entered")
-      setField(
-        key,
-        value,
-        ["ram", "refresh"].includes(key) ? "Estimated" : "Browser-reported",
-      );
-  }
-  refreshAdvisor();
-  scan.close();
-  get("device").scrollIntoView();
 };
 get("save-device").onclick = () =>
   download("superbench-device-report.json", {
     schema_version: 1,
+    category: deviceClass.value,
     fields: report(),
   });
 get("clear-device").onclick = () => {
+  deviceClass.value = "";
+  deviceClass.onchange();
   for (const key of Object.keys(fields)) setField(key, "");
   refreshAdvisor();
 };
@@ -442,6 +552,6 @@ pixel.onclose = () => {
 const refreshAdvisor = initAdvisor(report, inputs, download);
 get("specs").addEventListener("input", refreshAdvisor);
 get("account").onclick = showAccount;
-initCommunity(report, () => active !== undefined, results);
+initCommunity(report, () => active !== undefined, results, prepare);
 
 initMotion();
