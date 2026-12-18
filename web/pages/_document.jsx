@@ -12,8 +12,8 @@ export default function Document() {
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        <link rel="stylesheet" href="./style.css" />
-        <script type="module" src="./benchmark.js" />
+        <link rel="stylesheet" href="./style.css?v=2623b24" />
+        <script type="module" src="./benchmark.js?v=2623b24" />
       </Head>
       <body id="top">
         <Main />

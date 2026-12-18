@@ -7,7 +7,7 @@ import {
   SCORE_VERSION,
 } from "./score.js";
 import { scanDevice } from "./device.js";
-import { initMotion } from "./motion.js";
+import { initMotion } from "./motion.js?v=2623b24";
 import { initAdvisor } from "./advisor.js";
 import { workloads, median, fields, categories } from "./workloads.js";
 import {
