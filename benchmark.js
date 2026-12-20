@@ -8,6 +8,7 @@ import {
 } from "./score.js";
 import { scanDevice } from "./device.js";
 import { initMotion } from "./motion.js?v=2623b24";
+import { initPickers } from "./picker.js?v=1";
 import { initAdvisor } from "./advisor.js";
 import { workloads, median, fields, categories } from "./workloads.js";
 import {
@@ -555,7 +556,12 @@ pixel.onclick = (event) => {
 pixel.onclose = () => {
   pixel.firstElementChild.hidden = false;
 };
-const refreshAdvisor = initAdvisor(report, inputs, download);
+const refreshPlan = initAdvisor(report, inputs, download);
+const refreshPickers = initPickers(inputs);
+function refreshAdvisor() {
+  refreshPlan();
+  refreshPickers();
+}
 get("specs").addEventListener("input", refreshAdvisor);
 get("account").onclick = showAccount;
 initCommunity(report, () => active !== undefined, results, prepare);
