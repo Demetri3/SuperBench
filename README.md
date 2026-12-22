@@ -2,7 +2,18 @@
 
 [Run SuperBench](https://demetri3.github.io/SuperBench/) · [Compare devices](https://demetri3.github.io/SuperBench/#rankings) · [Browser source](https://github.com/Demetri3/SuperBench/tree/gh-pages) · [Scoring guide](https://github.com/Demetri3/SuperBench/blob/gh-pages/METHODOLOGY.md)
 
-The public browser edition measures CPU, memory and graphics on PCs and mobile devices. **SB1** combines three measured rates on a 1,000-point reference scale. **Core** compares CPU and memory separately when WebGL 2 is unavailable. Run a test and share a comparison link without an account. Publishing to the community rankings requires sign-in and explicit approval.
+SuperBench is an open-source browser benchmark for PCs, phones and tablets. Measure CPU, graphics, memory, web responsiveness and compression, explore AI inference and stability, and track changes over time.
+
+## [Browser edition](https://demetri3.github.io/SuperBench/)
+
+| Goal | Where to start |
+| --- | --- |
+| Get a quick score | **Run benchmark** measures six rates with SB2 on a provisional 10,000-point reference scale. |
+| Compare devices | Choose **[SB2 Ranked](https://demetri3.github.io/SuperBench/#benchmarks)** for three consecutive runs. The server recomputes the score from the component medians. Maximum spread above 20% disqualifies publication. |
+| Track a change | **[Results](https://demetri3.github.io/SuperBench/#results)** charts comparable runs. Save up to 200 summaries on this browser by choice, or download JSON. |
+| Explore real measurements | **[Rankings](https://demetri3.github.io/SuperBench/#rankings)** shows personal bests and separate calibration medians. A [sourced dataset](https://github.com/Demetri3/SuperBench/blob/gh-pages/reference.json) lists 13 Notebookcheck Speedometer 3.0 results in their original units. |
+
+SB1 and Core retain their separate 1,000-point scales. Publishing requires sign-in and explicit approval. Each contributor’s most recent eligible public SB2 Ranked submission in the selected class contributes to calibration. The sample is self-reported and does not change the scoring formula. See the [browser guide](https://github.com/Demetri3/SuperBench/blob/gh-pages/README.md) for the full workflow.
 
 The public interface is generated with Next.js under [gh-pages/web](https://github.com/Demetri3/SuperBench/tree/gh-pages/web). Its [Community service](https://superbench-community.shinygrain16.chatgpt.site) handles public rankings. The setup below covers the separate research application on this branch.
 
