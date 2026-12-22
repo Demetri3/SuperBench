@@ -165,7 +165,7 @@ function Dial() {
       <div className="readout">
         <Icon name="Activity" />
         <strong id="dial-value">Ready</strong>
-        <span id="dial-caption">Full benchmark</span>
+        <span id="dial-caption">SB2 preview</span>
       </div>
       <div className="channels">
         {[
@@ -199,8 +199,8 @@ function Hero() {
             <span>your device?</span>
           </h1>
           <p>
-            Test your CPU, GPU, and memory right in your browser. Get one score
-            and compare it with devices around the world.
+            Measure six aspects of browser performance with SB2, or compare your
+            SB1 score with devices worldwide.
           </p>
           <div className="actions">
             <button className="primary" data-start="">
@@ -265,13 +265,21 @@ export default function Home({ tools, dialogs }) {
             <h2>Choose your test</h2>
             <button className="primary" data-start="">
               <Icon name="Play" />
-              Run full benchmark
+              Run SB2
             </button>
           </div>
           <p>
-            Run the full suite for an overall score, or isolate a single
-            workload to see how a change affects performance.
+            SB2 combines six measurements on a 10,000-point reference scale.
+            Preview results stay in this tab. Download JSON to keep them.
           </p>
+          <div id="lab-options" />
+          <div className="row classic">
+            <h3>Community benchmarks</h3>
+            <div className="actions">
+              <button data-start="sb1">Run SB1</button>
+              <button data-start="core1">Run Core</button>
+            </div>
+          </div>
           <div id="catalog" />
         </section>
         <div dangerouslySetInnerHTML={{ __html: tools }} />

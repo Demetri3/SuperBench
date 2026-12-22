@@ -1,3 +1,4 @@
+import { tests, execute, renderRun, localRuns } from "./lab.mjs";
 import {
   points,
   unpack,
@@ -28,7 +29,7 @@ const runner = get("runner");
 
 const confirmSelect = get("confirm-workload");
 const passCount = 3;
-let active;
+let active, lastResult;
 let current = "sb1";
 
 const menu = document.querySelector(".menu");
@@ -74,7 +75,43 @@ function icon(name) {
 function setWorkload(id) {
   current = id;
   confirmSelect.value = id;
-  get("description").textContent = workloads[id][3];
+  const local = Object.hasOwn(tests, id);
+  get("description").textContent = local ? tests[id][2] : workloads[id][3];
+  get("graphics-options").hidden = !["gaming", "stability"].includes(id);
+  get("duration-option").hidden = id !== "stability";
+  get("conditions").textContent =
+    (local
+      ? "Local preview · Download JSON to keep results. "
+      : "One warm-up and three passes per test. Results stay local until shared. ") +
+    "Keep this tab visible. Testing may increase heat and battery use.";
+  form.querySelector(".consent").hidden = local;
+  if (local) {
+    get("scan-with-run").checked = false;
+    get("scan-note").hidden = true;
+  }
+}
+for (const [id, [name, subtitle]] of Object.entries(tests)) {
+  confirmSelect.add(new Option(name + " · " + subtitle, id));
+  if (id === "sb2") continue;
+  const b = node("button", "", "lab-option");
+  const text = node("span");
+  text.append(node("strong", name), node("small", subtitle));
+  b.append(
+    icon(
+      {
+        gaming: "Gpu",
+        stability: "Activity",
+        multi: "Cpu",
+        web: "Monitor",
+        ai: "Layers",
+        compression: "CodeXml",
+      }[id],
+    ),
+    text,
+    icon("CirclePlay"),
+  );
+  b.onclick = () => prepare(id);
+  get("lab-options").append(b);
 }
 confirmSelect.add(new Option("Full benchmark · SB1", "sb1"));
 confirmSelect.add(new Option("Core benchmark · CPU + memory", "core1"));
@@ -120,14 +157,17 @@ function prepare(id) {
 }
 document
   .querySelectorAll("[data-start]")
-  .forEach((b) => (b.onclick = () => prepare("sb1")));
+  .forEach((b) => (b.onclick = () => prepare(b.dataset.start || "sb2")));
 function stop() {
   if (!active) return;
+  active.controller.abort();
+  get("lab-stage").replaceChildren();
+
   clearTimeout(active.timeout);
   active.worker?.terminate();
   document.body.classList.remove("testing");
   get("progress-arc").removeAttribute("stroke-dasharray");
-  updateDial(results.at(-1));
+  updateDial(lastResult);
   active = undefined;
   document.dispatchEvent(new CustomEvent("measurement", { detail: false }));
 }
@@ -169,9 +209,17 @@ document.addEventListener("visibilitychange", () => {
 });
 
 function updateDial(sample) {
+  if (sample?.revision) {
+    get("dial-value").textContent = new Intl.NumberFormat("en", {
+      notation: "compact",
+      maximumFractionDigits: 1,
+    }).format(sample.value);
+    get("dial-caption").textContent = sample.unit;
+    return;
+  }
   get("dial-value").textContent = sample ? String(sample.points) : "Ready";
   get("dial-caption").textContent = !sample
-    ? "Full benchmark"
+    ? "SB2 preview"
     : sample.workload === "sb1"
       ? "SB1 points"
       : sample.workload === "core1"
@@ -266,6 +314,7 @@ function record(id, batches, unavailable) {
   };
   const previous = results.findLast((s) => s.workload === id);
   results.push(sample);
+  lastResult = sample;
   document.dispatchEvent(new Event("result-added"));
   const variation = quality(id, values);
   get("share-now").hidden = variation > 0.2;
@@ -274,7 +323,7 @@ function record(id, batches, unavailable) {
     offerPublication(sample);
   };
   get("count").hidden = false;
-  get("count").textContent = results.length;
+  get("count").textContent = results.length + localRuns.length;
   get("empty-results").hidden = true;
   get("export").disabled = false;
   const card = node("article", "", "result");
@@ -351,6 +400,15 @@ function measure(run, id, offset, total) {
       else resolve(batch);
     };
     const update = (pass) => {
+      if (current === "sb2") {
+        const pct = 20 + Math.round((pass / 3) * 20);
+        get("run-value").textContent = pct + "%";
+        get("run-label").textContent = "Memory";
+        get("status").textContent = "Memory copy · " + pct + "%";
+        get("run-arc").setAttribute("stroke-dasharray", pct + " 100");
+        runner.querySelector("progress").value = pct;
+        return;
+      }
       const count = offset + pass;
       const percent = Math.round((count / total) * 100);
       const progress = runner.querySelector("progress");
@@ -382,13 +440,80 @@ function measure(run, id, offset, total) {
     worker.postMessage({ id, passes: passCount });
   });
 }
+async function localTest(run, id) {
+  const custom = id === "gaming" || id === "stability";
+  const settings = {
+    width: custom ? Number(get("lab-size").value) : 640,
+    backend: custom ? get("lab-api").value : "webgl2",
+    minutes: id === "stability" ? Number(get("lab-duration").value) : 0,
+  };
+  await new Promise(resolve => setTimeout(resolve, 30));
+  if (active !== run) return;
+  const sample = await execute(id, {
+    ...settings,
+    signal: run.controller.signal,
+    stage: get("lab-stage"),
+    memory: () => measure(run, "mem-copy-v1", 3, 15),
+    progress(fraction, status) {
+      if (active !== run) return;
+      const pct = Math.round(fraction * 100);
+      get("status").textContent = status + " · " + pct + "%";
+      get("run-label").textContent = tests[id][0];
+      get("run-value").textContent = pct + "%";
+      get("run-arc").setAttribute("stroke-dasharray", pct + " 100");
+      const bar = runner.querySelector("progress");
+      bar.max = 100;
+      bar.value = pct;
+    },
+  });
+  if (active !== run) return;
+  const prev = localRuns.findLast(
+    (r) =>
+      r.workload === id &&
+      JSON.stringify(r.config) === JSON.stringify(sample.config),
+  );
+  localRuns.push(sample);
+  lastResult = sample;
+  finish(tests[id][0] + " · Local preview");
+  get("dialog-heading").textContent = "Benchmark complete";
+  get("see-results").hidden = false;
+  get("summary-detail").append(renderRun(sample, prev));
+  const card = node("article", "", "result");
+  const left = node("div");
+  const repeat = node("button", "Repeat", "text-action");
+  repeat.onclick = () => {
+    if (custom) {
+      get("lab-size").value = settings.width;
+      get("lab-api").value = settings.backend;
+      if (settings.minutes) get("lab-duration").value = settings.minutes;
+    }
+    prepare(id);
+  };
+  left.append(
+    node("h3", tests[id][0]),
+    node(
+      "small",
+      "Local preview · " + new Date(sample.measured_at).toLocaleTimeString(),
+    ),
+    node("br"),
+    repeat,
+  );
+  const right = node("div");
+  right.append(renderRun(sample, prev));
+  card.append(left, right);
+  get("records").prepend(card);
+  get("count").hidden = false;
+  get("count").textContent = results.length + localRuns.length;
+  get("empty-results").hidden = true;
+  get("export").disabled = false;
+}
 form.onsubmit = async (event) => {
   event.preventDefault();
   if (active || document.hidden) return;
-  const run = (active = {});
+  const run = (active = { controller: new AbortController() });
   const id = current;
   const plan = suiteFor(id) || [id];
-  stage("running", workloads[id][1]);
+  stage("running", tests[id]?.[0] || workloads[id][1]);
   get("run-value").textContent = "0%";
   get("run-label").textContent = "Starting";
   get("run-arc").setAttribute("stroke-dasharray", "0 100");
@@ -399,6 +524,7 @@ form.onsubmit = async (event) => {
   document.dispatchEvent(new CustomEvent("measurement", { detail: true }));
   const batches = [];
   try {
+    if (Object.hasOwn(tests, id)) return await localTest(run, id);
     if (get("scan-with-run").checked) {
       const data = await scanDevice();
       if (active !== run) return;
@@ -444,6 +570,7 @@ get("export").onclick = () =>
     scoring: SCORE_VERSION,
     edition: "github-pages",
     results,
+    local_previews: localRuns,
   });
 
 const inputs = {};

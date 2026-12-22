@@ -24,7 +24,12 @@
       <svg class="icon"><use href="./icons.svg#ChevronDown" /></svg>
     </div>
     <p id="description"></p>
-    <p class="conditions">
+    <div id="graphics-options" hidden>
+      <label>Resolution<select id="lab-size"><option value="640">640 × 360</option><option value="960" selected>960 × 540</option><option value="1280">1280 × 720</option></select></label>
+      <label>Graphics API<select id="lab-api"><option value="auto">Auto (GPU → GL)</option><option value="webgpu">WebGPU</option><option value="webgl2">WebGL 2</option></select></label>
+      <label id="duration-option">Duration<select id="lab-duration"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="20">20 minutes</option></select></label>
+    </div>
+    <p id="conditions" class="conditions">
       One warm-up and three passes per test. Keep this tab visible and close
       other apps. Tests can increase heat and battery use. Results stay local
       until you share them.
@@ -40,6 +45,7 @@
     <button class="primary" id="start">Start benchmark</button>
   </form>
   <div id="running" hidden>
+    <div id="lab-stage" aria-hidden="true"></div>
     <div class="run-dial" aria-hidden="true">
       <svg viewBox="0 0 240 200" fill="none">
         <path
@@ -72,7 +78,7 @@
       class="sr-only"
       max="3"
       value="0"
-      aria-label="Measured passes"
+      aria-label="Benchmark progress"
     ></progress>
     <p id="status" role="status"></p>
     <button id="cancel" type="button">Cancel benchmark</button>
@@ -102,7 +108,12 @@
     operating system family, logical threads, approximate memory, exposed WebGL
     graphics adapter, screen size, and refresh timing to help compare systems.
   </p>
-  <p class="conditions">
+  <div id="graphics-options" hidden>
+      <label>Resolution<select id="lab-size"><option value="640">640 × 360</option><option value="960" selected>960 × 540</option><option value="1280">1280 × 720</option></select></label>
+      <label>Graphics API<select id="lab-api"><option value="auto">Auto (GPU → GL)</option><option value="webgpu">WebGPU</option><option value="webgl2">WebGL 2</option></select></label>
+      <label id="duration-option">Duration<select id="lab-duration"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="20">20 minutes</option></select></label>
+    </div>
+    <p id="conditions" class="conditions">
     Exact CPU, RAM, VRAM, OS build and driver details may require manual entry.
     The scan stays in this tab. You can edit or remove each value before
     sharing.

@@ -1,4 +1,36 @@
-# SuperBench browser methodology · SB1
+# SuperBench browser methodology
+
+## SB2 preview 1
+
+**Run benchmark** starts the local SB2 preview after confirmation. The score measures work completed through the browser. A device name, reported capacity or worker count never earns points. This preview has provisional scale anchors, pending measurements on a representative sample of real devices.
+
+| Component | Reference rate | Weight |
+| --- | ---: | ---: |
+| Single worker | 500 Mops/s | 15% |
+| Parallel CPU | 2,000 Mops/s | 20% |
+| Neon Pass, WebGL 2 at 640 × 360 | 120 FPS | 25% |
+| Memory copy | 10 GB/s | 15% |
+| Web apps | 200 updates/s | 15% |
+| Gzip input | 50 MB/s | 10% |
+
+Divide each rate by its reference. Raise each ratio to its weight expressed as a fraction and multiply all six terms. Multiply by 10,000 and round once. Matching all six references gives 10,000. Doubling only graphics gives 11,892. The score is withheld if any rate is invalid or missing. Select Core separately if graphics are unavailable. Never mix SB2 with SB1, Core or other revisions.
+
+SB2 runs CPU scaling, the existing memory copy worker, Neon Pass, web and gzip in sequence. No API substitution is allowed in the scored scene. All components except graphics discard a warm-up and use the median of three rates per setting. A change to the protocol, formula or reference rates requires a new revision. The raw rates, graphics samples and selected settings are in the JSON export under `local_previews`. The existing `results` array retains its SB1 format. No preview is sent to Community.
+
+### Workloads
+
+- **Multi-Core** measures a dependent 32-bit integer mix in batches of 100,000 steps for at least 100 ms per worker. Divide total steps by elapsed wall time including message overhead. Test 1 and 2 workers, then 4, 8 and 16 up to browser-reported concurrency. Two workers may time-share a core. The highest parallel median supplies the parallel rate. Divide this by the single-worker rate for speedup and divide speedup by the winning worker count for efficiency.
+- **Gaming** renders an original procedural scene with perspective, reflected light and animated road markings. Five untimed draws precede 120 fixed camera samples. FPS is 1,000 divided by mean synchronized draw time in milliseconds. The 1% low uses the slowest two draws, so it is sensitive to outliers. WebGL 2 includes readback. WebGPU includes copying the preview and waiting for submitted work. Neither includes deliberate scheduling gaps. These rates do not predict a game’s FPS. Compare matching APIs and resolutions only. Auto prefers WebGPU and starts fresh with WebGL 2 on failure. Stability stops on a late failure instead of repeating a long run.
+- **Stability** loops the scene for 5, 10 or 20 minutes. Divide the lowest five-second window FPS by the highest and multiply by 100. A 60 FPS minimum and 80 FPS maximum give 75% stability. This measures variation, which can have many causes. It cannot diagnose heat or throttling. Long runs increase power use. Cancel or hide the tab to stop.
+- **Web** performs 60 search, sort, text replacement and chart updates per pass on 4,000 generated records. It forces layout of 100 chart rows in a fixed viewport. Timing excludes deliberate yields and does not measure paint latency.
+- **Compression** measures decimal MB of uncompressed input per second for 32,768 generated JSON rows. Decoding and byte-for-byte verification occur outside the timed interval.
+- **AI** classifies 1,024 synthetic 8 × 8 digit or empty tiles per batch with a trained logistic regression model. WebAssembly supplies the main rate. WebGPU includes readback and is reported separately when verified. Each pass runs at least 75 ms. The separate text test measures tokenization, projection and normalization of 512 synthetic phrases into a ten-dimensional latent semantic space. Model training is reproducible with `tasks-train.py`. These small workloads do not predict large language model speed.
+
+### Verification
+
+Run `node --test *.test.mjs` and rebuild the static page as described in the README. Run SB2 twice on a visible tab and confirm the second result shows a delta. Change graphics API or resolution and verify unlike runs stay separate. Cancel Stability and verify it leaves no record. Export JSON and recompute SB2 from the six rates. Check that SB1 and Core still offer their existing community actions.
+
+## SB1 and Core
 
 The full benchmark measures three tasks in the current browser. A score of **1,000** matches the reference level across the suite. A score of **1,500** means 1.5 times the reference performance on this mix of tasks. Individual tasks can vary considerably. Device names, estimated RAM, thread counts, resolution and other profile fields never add points.
 

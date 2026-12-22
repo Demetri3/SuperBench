@@ -2,9 +2,13 @@
 
 [Run a benchmark](https://demetri3.github.io/SuperBench/) · [SuperBench Community](https://superbench-community.shinygrain16.chatgpt.site) · [Main project](https://github.com/Demetri3/SuperBench)
 
-**Run benchmark** measures CPU, memory and WebGL 2 performance on desktop and mobile. Each test warms up and records three passes. Keep the tab visible. Closing the dialog, canceling, or leaving the tab stops a run. Download JSON to retain measurements after closing the tab.
+**Run benchmark** opens SB2, a local preview with a provisional 10,000-point reference. It combines single-worker CPU, parallel CPU, WebGL 2 graphics, memory copy, web app updates and gzip compression. See [the methodology](METHODOLOGY.md) for weights, units and verification.
 
-## Understand and compare your score
+Under **Benchmarks**, choose Gaming, Stability, Multi-Core, Web, AI or Compression to inspect an individual workload. Compare matching runs within the tab or download their measurements under **Results**. AI and Stability are independent of the SB2 score. For public rankings and share links choose **Run SB1**, **Run Core** or a community workload.
+
+Keep the tab visible. Closing the dialog, canceling, or leaving the tab stops a run. Download JSON to retain measurements after closing the tab.
+
+## Understand and compare community scores
 
 - **SB1** gives equal weight to CPU integer throughput, memory copy bandwidth and synchronized WebGL 2 rendering. Each three-pass median is divided by a fixed reference rate. The geometric mean of the ratios is multiplied by 1,000 and rounded once. An SB1 score of 1,500 indicates 1.5 times the reference performance across this suite.
 - **Core** uses the same CPU and memory tests on a separate scale. Select Core directly or use the automatic fallback when WebGL 2 cannot finish. Compare Core with Core and SB1 with SB1.

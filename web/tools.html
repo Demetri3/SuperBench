@@ -7,7 +7,7 @@
     </button>
   </div>
   <p>
-    Compare up to four runs. Each person’s best eligible score appears once per
+    Local previews are excluded. Compare up to four runs. Each person’s best eligible score appears once per
     filter. Results are self-reported.
   </p>
   <div class="filters">
@@ -323,13 +323,13 @@
 </section>
 <section class="wrap block" id="how">
   <div class="eyebrow">How it works</div>
-  <h2>How SB1 works</h2>
+  <h2>How scoring works</h2>
   <ol class="steps">
     <li>
       <svg class="icon"><use href="./icons.svg#SlidersHorizontal" /></svg>
       <h3>Pick a workload</h3>
       <p>
-        Use the full benchmark for an SB1 score. Close background apps and keep
+        Choose SB2 for a local preview or SB1 for public comparisons. Keep
         your power settings consistent.
       </p>
     </li>
@@ -337,17 +337,14 @@
       <svg class="icon"><use href="./icons.svg#Activity" /></svg>
       <h3>Measure each component</h3>
       <p>
-        After you approve the run, a local worker warms up once and measures
-        three passes. Keep this tab visible.
+        SB2 weights 3D graphics at 25%, parallel CPU at 20%, single-worker CPU, memory and web at 15% each, and compression at 10%.
       </p>
     </li>
     <li>
       <svg class="icon"><use href="./icons.svg#ChartNoAxesColumn" /></svg>
       <h3>Compare scores</h3>
       <p>
-        SB1 combines three rates relative to fixed references using a geometric
-        mean. Core uses CPU and memory only. Both scales start from a reference
-        of 1,000 points.
+        SB2 uses a weighted geometric mean with a provisional 10,000-point reference. SB1 and Core each use 1,000. Compare only identical test versions.
       </p>
     </li>
   </ol>
@@ -370,9 +367,9 @@
     <details open>
       <summary>What does my score mean?</summary>
       <p>
-        Each test uses the middle of three speeds. If graphics are unavailable,
+        SB2 requires all six rates. For SB1, if graphics are unavailable,
         you get a separate Core score based on CPU and memory only. SB1 combines
-        CPU, memory and graphics with equal weight. A score of 2,000 means twice
+        CPU, memory and graphics with equal weight. An SB1 score of 2,000 means twice
         the reference throughput on average across the suite. These scores
         reflect browser performance. They are not percentiles. Compare scores
         from the same test only. Graphics FPS describes the WebGL test scene.
@@ -428,8 +425,7 @@
       <summary>How do I stop a test?</summary>
       <p>
         Select Cancel, press Escape, or switch tabs. SuperBench terminates the
-        worker and discards incomplete measurements. Each workload also has a
-        90-second timeout.
+        active test and discards incomplete measurements. Stability runs for the selected 5, 10 or 20 minutes.
       </p>
     </details>
   </div>
