@@ -1,0 +1,116 @@
+{
+  "benchmark": "Speedometer 3.0",
+  "unit": "runs/min",
+  "publisher": "Notebookcheck",
+  "retrieved": "2026-12-22",
+  "note": "These published browser measurements give context only. They never affect SB2 scores or rankings. Browser versions and conditions vary. Dates refer to comparison articles or linked laptop reviews.",
+  "rows": [
+    {
+      "device": "Xiaomi 15",
+      "category": "Smartphone",
+      "browser": "Chrome 131.0.6778.104",
+      "score": 23.5,
+      "published": "2025-02-24",
+      "source": "https://www.notebookcheck.net/The-best-compact-smartphone-for-photography-Vivo-X200-Pro-Mini-review.965620.0.html"
+    },
+    {
+      "device": "Xiaomi Poco F7",
+      "category": "Smartphone",
+      "browser": "Chrome 138.0.7204.168",
+      "score": 19.7,
+      "published": "2025-08-21",
+      "source": "https://www.notebookcheck.net/Xiaomi-Poco-F7-smartphone-review-Potential-hit-for-bargain-hunters.1092382.0.html"
+    },
+    {
+      "device": "Google Pixel 9 Pro",
+      "category": "Smartphone",
+      "browser": "Chrome 131.0.6778.81",
+      "score": 15.8,
+      "published": "2025-02-24",
+      "source": "https://www.notebookcheck.net/The-best-compact-smartphone-for-photography-Vivo-X200-Pro-Mini-review.965620.0.html"
+    },
+    {
+      "device": "Vivo X200 Pro Mini",
+      "category": "Smartphone",
+      "browser": "Chrome 133",
+      "score": 15,
+      "published": "2025-02-24",
+      "source": "https://www.notebookcheck.net/The-best-compact-smartphone-for-photography-Vivo-X200-Pro-Mini-review.965620.0.html"
+    },
+    {
+      "device": "Samsung Galaxy A56 5G",
+      "category": "Smartphone",
+      "browser": "Chrome 134",
+      "score": 12,
+      "published": "2025-08-21",
+      "source": "https://www.notebookcheck.net/Xiaomi-Poco-F7-smartphone-review-Potential-hit-for-bargain-hunters.1092382.0.html"
+    },
+    {
+      "device": "Xiaomi Poco F6",
+      "category": "Smartphone",
+      "browser": "Chrome 127.0.6533.64",
+      "score": 11.8,
+      "published": "2025-08-21",
+      "source": "https://www.notebookcheck.net/Xiaomi-Poco-F7-smartphone-review-Potential-hit-for-bargain-hunters.1092382.0.html"
+    },
+    {
+      "device": "Realme GT 7",
+      "category": "Smartphone",
+      "browser": "Chrome 137",
+      "score": 11.4,
+      "published": "2025-08-21",
+      "source": "https://www.notebookcheck.net/Xiaomi-Poco-F7-smartphone-review-Potential-hit-for-bargain-hunters.1092382.0.html"
+    },
+    {
+      "device": "Apple iPad Air 11 M4 2026",
+      "category": "Tablet",
+      "browser": "Safari 26",
+      "score": 40.9,
+      "published": "2026-04-12",
+      "source": "https://www.notebookcheck.net/Apple-iPad-Air-11-2026-review-A-slim-tablet-with-Apple-M4-power.1270301.0.html"
+    },
+    {
+      "device": "Apple iPad Air 11 2025",
+      "category": "Tablet",
+      "browser": "Safari 18",
+      "score": 34.4,
+      "published": "2026-04-12",
+      "source": "https://www.notebookcheck.net/Apple-iPad-Air-11-2026-review-A-slim-tablet-with-Apple-M4-power.1270301.0.html"
+    },
+    {
+      "device": "Xiaomi Pad 8 Pro",
+      "category": "Tablet",
+      "browser": "Chrome 141",
+      "score": 29.2,
+      "published": "2026-04-12",
+      "source": "https://www.notebookcheck.net/Apple-iPad-Air-11-2026-review-A-slim-tablet-with-Apple-M4-power.1270301.0.html"
+    },
+    {
+      "device": "Apple MacBook Air 13 M4 (8-core GPU)",
+      "category": "Laptop",
+      "browser": "Not specified",
+      "score": 48.1,
+      "published": "2025-04-21",
+      "source": "https://www.notebookcheck.net/Benchmarks-and-Test-Results.142793.0.html?bench_1027_3173=1&cpu_uid=17538&gpu_name=1&hdd_name=1&model=1&or=0&showBars=1&wifi_name=1",
+      "review": "https://www.notebookcheck.net/The-passively-cooled-M4-SoC-makes-the-competition-look-old-Apple-MacBook-Air-13-M4-base-model-review.1002534.0.html"
+    },
+    {
+      "device": "Apple MacBook Air 15 M4 (10-core GPU)",
+      "category": "Laptop",
+      "browser": "Not specified",
+      "score": 47.1,
+      "published": "2025-03-11",
+      "source": "https://www.notebookcheck.net/Benchmarks-and-Test-Results.142793.0.html?bench_1027_3173=1&cpu_uid=17538&gpu_name=1&hdd_name=1&model=1&or=0&showBars=1&wifi_name=1",
+      "review": "https://www.notebookcheck.net/Apple-MacBook-Air-15-M4-review-The-fanless-M4-SoC-is-years-ahead-of-the-competition.976933.0.html"
+    },
+    {
+      "device": "Apple MacBook Pro 14 M4 (10-core GPU)",
+      "category": "Laptop",
+      "browser": "Not specified",
+      "score": 45.9,
+      "published": "2024-11-29",
+      "source": "https://www.notebookcheck.net/Benchmarks-and-Test-Results.142793.0.html?bench_1027_3173=1&cpu_uid=17538&gpu_name=1&hdd_name=1&model=1&or=0&showBars=1&wifi_name=1",
+      "review": "https://www.notebookcheck.net/Apple-MacBook-Pro-14-M4-review-The-M4-base-model-with-important-improvements.923443.0.html"
+    }
+  ]
+}

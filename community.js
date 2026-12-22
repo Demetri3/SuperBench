@@ -1,14 +1,31 @@
+import { rankedId, rankedSummary } from "./ranked.mjs";
+import { components } from "./sb2.mjs";
+import { showCalibration } from "./reference.mjs";
 import {
   readComparison,
   points,
-  quality,
+  quality as originalQuality,
   unpack,
   composite,
   suiteFor,
   BASELINES,
 } from "./score.js";
-import { workloads, fields, median, service, categories } from "./workloads.js";
+import {
+  workloads as originalWorkloads,
+  fields,
+  median,
+  service,
+  categories,
+} from "./workloads.js";
 
+const workloads = {
+  [rankedId]: ["System", "SB2 Ranked", "points"],
+  ...originalWorkloads,
+};
+const quality = (id, passes) =>
+  id === rankedId
+    ? (rankedSummary(passes)?.spread ?? Infinity)
+    : originalQuality(id, passes);
 const get = (id) => document.getElementById(id);
 const hosted = location.origin === service;
 const panel = get("community");
@@ -29,11 +46,15 @@ let guest;
 let requestVersion = 0;
 
 const pointLabel = (id, raw) =>
-  points(id, raw) +
-  (id === "sb1" ? " SB1 pts" : id === "core1" ? " Core pts" : " pts");
+  id === rankedId
+    ? format(raw) + " SB2 pts"
+    : points(id, raw) +
+      (id === "sb1" ? " SB1 pts" : id === "core1" ? " Core pts" : " pts");
 const resultLabel = (id, raw) =>
   pointLabel(id, raw) +
-  (suiteFor(id) ? "" : " · " + format(raw) + " " + workloads[id][2]);
+  (id === rankedId || suiteFor(id)
+    ? ""
+    : " · " + format(raw) + " " + workloads[id][2]);
 const suggestedClass = () => get("device-class").value;
 
 function element(tag, label = "", style = "") {
@@ -136,7 +157,15 @@ function renderComparison() {
   const id = selected[0].workload;
   const unit = workloads[id][2];
   addRow(rows, ["Score", ...selected.map((r) => pointLabel(id, r.score))]);
-  if (suiteFor(id)) {
+  if (id === rankedId) {
+    for (const [key, [name, , , units]] of Object.entries(components))
+      addRow(rows, [
+        name,
+        ...selected.map(
+          (r) => format(rankedSummary(r.passes).rates[key]) + " " + units,
+        ),
+      ]);
+  } else if (suiteFor(id)) {
     suiteFor(id).forEach((key, i) =>
       addRow(rows, [
         workloads[key][0],
@@ -158,7 +187,7 @@ function renderComparison() {
         : "Baseline",
     ),
   ]);
-  if (!suiteFor(id))
+  if (id !== rankedId && !suiteFor(id))
     addRow(rows, [
       "Passes",
       ...selected.map((r) => r.passes.map(format).join(" / ")),
@@ -179,12 +208,18 @@ function renderComparison() {
       ]);
   }
   if (selected.length === 1) {
-    const ratio = suiteFor(id)
-      ? selected[0].score / 1000
-      : selected[0].score / BASELINES[id];
+    const ratio =
+      id === rankedId
+        ? selected[0].score / 10000
+        : suiteFor(id)
+          ? selected[0].score / 1000
+          : selected[0].score / BASELINES[id];
     addRow(rows, [
       "Vs. reference",
-      ratio.toFixed(2) + "× the 1,000-point baseline",
+      ratio.toFixed(2) +
+        (id === rankedId
+          ? "× the 10,000-point baseline"
+          : "× the 1,000-point baseline"),
     ]);
   }
 }
@@ -267,6 +302,7 @@ async function loadBoard(local = null) {
     selected.push(localEntry(guest));
   renderComparison();
   board = [];
+  showCalibration(null);
   get("board").replaceChildren();
   const message = get("board-message");
   message.textContent = "Loading ranked results…";
@@ -283,6 +319,8 @@ async function loadBoard(local = null) {
     const data = await response.json();
     if (version !== requestVersion) return;
     board = data.entries;
+    if (boardTest.value === rankedId)
+      showCalibration(data.calibration, boardDevice.value);
     displayBoard();
   } catch {
     if (version !== requestVersion) return;
@@ -525,7 +563,11 @@ function validDraft(data) {
         quality(data.workload, data.passes) <= 0.2 &&
         Number.isFinite(data.duration_ms) &&
         data.duration_ms > 0 &&
-        data.duration_ms <= 90000 * (suiteFor(data.workload)?.length || 1))) &&
+        data.duration_ms <=
+          90000 *
+            (data.workload === rankedId
+              ? 18
+              : suiteFor(data.workload)?.length || 1))) &&
     categories.includes(data.category) &&
     data.specs &&
     Object.entries(data.specs).every(
@@ -568,13 +610,25 @@ function review(draft) {
           " · " +
           resultLabel(
             draft.workload,
-            suiteFor(draft.workload)
-              ? composite(unpack(draft.passes, draft.workload), draft.workload)
-              : median(draft.passes),
+            draft.workload === rankedId
+              ? rankedSummary(draft.passes).score
+              : suiteFor(draft.workload)
+                ? composite(
+                    unpack(draft.passes, draft.workload),
+                    draft.workload,
+                  )
+                : median(draft.passes),
           ),
       ),
     );
   }
+  if (draft.workload === rankedId)
+    content.append(
+      element(
+        "p",
+        "Publishing makes the 18 rates and selected details public. Your latest published ranked result also contributes to the community calibration medians. You can delete it in My account.",
+      ),
+    );
   const category = element("select");
   category.append(new Option("Select your device class", ""));
   for (const name of categories) category.append(categoryOption(name));
@@ -746,7 +800,12 @@ export function offerPublication(sample) {
   });
 }
 export async function initCommunity(report, isMeasuring, runs, prepare) {
-  localRuns = runs;
+  localRuns = [...runs];
+  document.addEventListener("ranked-result", (event) => {
+    localRuns.push(event.detail);
+    showLocalOptions();
+  });
+  document.addEventListener("result-added", () => localRuns.push(runs.at(-1)));
   document.addEventListener("result-added", showLocalOptions);
   deviceReport = report;
   get("save-private").onclick = () => {

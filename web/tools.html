@@ -7,7 +7,7 @@
     </button>
   </div>
   <p>
-    Local previews are excluded. Compare up to four runs. Each person’s best eligible score appears once per
+    SB2 Ranked uses three runs. Single-run previews stay local. Compare up to four runs. Each person’s best eligible score appears once per
     filter. Results are self-reported.
   </p>
   <div class="filters">
@@ -30,6 +30,11 @@
     </div>
     <div class="scroll" id="comparison"></div>
   </div>
+  <div id="calibration" hidden></div>
+  <details id="published-data">
+    <summary>External benchmarks · Speedometer 3.0</summary>
+    <div id="reference-panel"></div>
+  </details>
 </section>
 
 <section class="wrap block" id="results">
@@ -44,6 +49,7 @@
     Use Share link to compare with another device without an account. Download
     JSON to keep your results. Sign in to share selected measurements.
   </p>
+  <div id="history-chart"></div>
   <div id="empty-results">
     <svg class="icon"><use href="./icons.svg#ChartNoAxesColumn" /></svg>
     <h3>No measurements yet</h3>
@@ -329,7 +335,7 @@
       <svg class="icon"><use href="./icons.svg#SlidersHorizontal" /></svg>
       <h3>Pick a workload</h3>
       <p>
-        Choose SB2 for a local preview or SB1 for public comparisons. Keep
+        Choose SB2 for a quick test or SB2 Ranked for three consecutive runs and optional publication. Keep
         your power settings consistent.
       </p>
     </li>
@@ -405,7 +411,7 @@
       <summary>Where does my data go?</summary>
       <p>
         Measurements run locally after permission. Download your local
-        measurements to keep them. Only results you explicitly publish are saved
+        measurements to keep them. You can save numeric history on this device. Only results you explicitly publish are saved
         to the community leaderboard. GitHub Pages and the community service
         receive ordinary web request information when you visit them.
       </p>

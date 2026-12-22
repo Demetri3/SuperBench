@@ -200,7 +200,7 @@ function Hero() {
           </h1>
           <p>
             Measure six aspects of browser performance with SB2, or compare your
-            SB1 score with devices worldwide.
+            ranked SB2 score with devices worldwide.
           </p>
           <div className="actions">
             <button className="primary" data-start="">
@@ -250,7 +250,7 @@ export default function Home({ tools, dialogs }) {
         <title>SuperBench · PC &amp; mobile benchmark</title>
         <meta
           name="description"
-          content="Measure CPU, graphics and memory performance in your browser, then compare your SB1 score with other phones and computers. No install required."
+          content="Benchmark CPU, graphics, memory and AI in your browser. Track performance history, compare SB2 Ranked scores and explore real-device measurements."
         />
       </Head>
       <a className="skip" href="#main">
@@ -270,12 +270,16 @@ export default function Home({ tools, dialogs }) {
           </div>
           <p>
             SB2 combines six measurements on a 10,000-point reference scale.
-            Preview results stay in this tab. Download JSON to keep them.
+            Choose SB2 Ranked below for a three-run comparison. Save your
+            history locally or download JSON.
           </p>
           <div id="lab-options" />
           <div className="row classic">
             <h3>Community benchmarks</h3>
             <div className="actions">
+              <button className="primary" data-start="sb2-ranked">
+                Run SB2 Ranked
+              </button>
               <button data-start="sb1">Run SB1</button>
               <button data-start="core1">Run Core</button>
             </div>

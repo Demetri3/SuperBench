@@ -1,3 +1,4 @@
+import { rankedPasses, rankedSummary, rankedId } from "./ranked.mjs";
 import { sb2, components, revision } from "./sb2.mjs";
 
 export const tests = {
@@ -5,6 +6,11 @@ export const tests = {
     "SB2",
     "Six-component score",
     "Measure CPU scaling, memory, 3D graphics, web apps and gzip. Uses the browser’s worker count and WebGL 2 at 640 × 360. All six rates are required.",
+  ],
+  "sb2-ranked": [
+    "SB2 Ranked",
+    "Three consecutive runs",
+    "Run SB2 three times using WebGL 2 and the reported worker count. Stay on this tab, close other apps and keep power settings constant. A maximum spread over 20% prevents publication. Publishing is optional.",
   ],
   gaming: [
     "SB Gaming",
@@ -44,6 +50,44 @@ export async function execute(
   { signal, progress, stage, width, minutes, backend, memory },
 ) {
   const started = performance.now();
+  if (id === "sb2-ranked") {
+    const runs = [];
+    for (let i = 0; i < 3; i++) {
+      signal.throwIfAborted();
+      runs.push(
+        await execute("sb2", {
+          signal,
+          stage,
+          width: 640,
+          minutes: 0,
+          backend: "webgl2",
+          memory,
+          progress: (fraction, label) =>
+            progress((i + fraction) / 3, "Run " + (i + 1) + " of 3 · " + label),
+        }),
+      );
+    }
+    const passes = rankedPasses(runs.map((r) => r.rates));
+    const summary = rankedSummary(passes);
+    if (!summary) throw Error("Invalid SB2 rates. Repeat the test.");
+    const metrics = {};
+    for (const [key, [name, , , unit]] of Object.entries(components))
+      metrics[name] = fmt(summary.rates[key]) + " " + unit;
+    metrics["Maximum spread"] = fmt(summary.spread * 100) + "%";
+    return {
+      workload: id,
+      revision: rankedId,
+      config: runs[0].config,
+      unit: "SB2 points",
+      value: summary.score,
+      metrics,
+      passes,
+      rates: summary.rates,
+      spread: summary.spread,
+      duration_ms: Math.round(performance.now() - started),
+      measured_at: new Date().toISOString(),
+    };
+  }
   const parts = {};
   const plan =
     id === "sb2" ? ["multi", "memory", "gaming", "web", "compression"] : [id];

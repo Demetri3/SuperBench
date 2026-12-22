@@ -15,7 +15,15 @@
 
 Divide each rate by its reference. Raise each ratio to its weight expressed as a fraction and multiply all six terms. Multiply by 10,000 and round once. Matching all six references gives 10,000. Doubling only graphics gives 11,892. The score is withheld if any rate is invalid or missing. Select Core separately if graphics are unavailable. Never mix SB2 with SB1, Core or other revisions.
 
-SB2 runs CPU scaling, the existing memory copy worker, Neon Pass, web and gzip in sequence. No API substitution is allowed in the scored scene. All components except graphics discard a warm-up and use the median of three rates per setting. A change to the protocol, formula or reference rates requires a new revision. The raw rates, graphics samples and selected settings are in the JSON export under `local_previews`. The existing `results` array retains its SB1 format. No preview is sent to Community.
+SB2 runs CPU scaling, the existing memory copy worker, Neon Pass, web and gzip in sequence. No API substitution is allowed in the scored scene. All components except graphics discard a warm-up and use the median of three rates per setting. A change to the protocol, formula or reference rates requires a new revision. The raw rates, graphics samples and selected settings are in the JSON export under `local_previews`. The existing `results` array retains its SB1 format. Single-run previews stay local. Only an explicitly approved ranked submission is sent to Community.
+
+### Ranked protocol and calibration
+
+The separate workload `sb2-preview-1-ranked` performs three consecutive full runs. It groups rates by component in table order, with the three observations of each component adjacent. The service rejects invalid rates, missing or extra values and a maximum within-component spread above 20%. It recalculates SB2 from the six medians and ignores client-supplied scores. This check cannot authenticate a device or independently verify timing. The quick preview and all external sources are excluded.
+
+Within each device class or across all classes, the leaderboard counts the best eligible score per account. The calibration sample instead takes the latest published ranked submission per account and includes up to 500 most recent contributors. The panel reports each component’s median across these submissions. For even counts it averages the middle two values. It updates on refresh after publication or deletion. Hardware text searches only filter the visible leaderboard. A self-selected sample can overrepresent enthusiasts or particular browsers, and it cannot establish a population percentile. The scale remains provisional and frozen for this revision.
+
+[BrowserBench](https://browserbench.org/Speedometer3.1/instructions.html) describes run conditions and [SPEC](https://www.spec.org/cpu2026/docs/overview.html) discusses medians and geometric aggregation. SuperBench defines its own workloads. The [Notebookcheck reference table](reference.json) records Speedometer 3.0 values only. Each row links its original comparison or database and, for laptops, the review used for its date. There is no conversion from Speedometer to SB2.
 
 ### Workloads
 

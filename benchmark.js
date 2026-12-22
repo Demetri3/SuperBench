@@ -1,4 +1,7 @@
-import { tests, execute, renderRun, localRuns } from "./lab.mjs";
+import { initHistory } from "./history.mjs";
+import { rankedId } from "./ranked.mjs";
+import { initReference } from "./reference.mjs";
+import { tests, execute, renderRun, localRuns } from "./lab.mjs?v=rank1";
 import {
   points,
   unpack,
@@ -18,10 +21,12 @@ import {
   offerLink,
   compareLocal,
   showAccount,
-} from "./community.js";
+} from "./community.js?v=rank1";
 
 export const get = (id) => document.getElementById(id);
 const results = [];
+const addHistory = initHistory(get("history-chart"));
+initReference();
 const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
 const fmt = (value) => number.format(value);
 const form = get("run-form");
@@ -92,7 +97,7 @@ function setWorkload(id) {
 }
 for (const [id, [name, subtitle]] of Object.entries(tests)) {
   confirmSelect.add(new Option(name + " · " + subtitle, id));
-  if (id === "sb2") continue;
+  if (id === "sb2" || id === "sb2-ranked") continue;
   const b = node("button", "", "lab-option");
   const text = node("span");
   text.append(node("strong", name), node("small", subtitle));
@@ -314,6 +319,14 @@ function record(id, batches, unavailable) {
   };
   const previous = results.findLast((s) => s.workload === id);
   results.push(sample);
+  if (suiteFor(id))
+    addHistory({
+      workload: id,
+      revision: SCORE_VERSION,
+      unit: "points",
+      value: index,
+      measured_at: sample.measured_at,
+    });
   lastResult = sample;
   document.dispatchEvent(new Event("result-added"));
   const variation = quality(id, values);
@@ -400,6 +413,7 @@ function measure(run, id, offset, total) {
       else resolve(batch);
     };
     const update = (pass) => {
+      if (current === "sb2-ranked") return;
       if (current === "sb2") {
         const pct = 20 + Math.round((pass / 3) * 20);
         get("run-value").textContent = pct + "%";
@@ -447,7 +461,7 @@ async function localTest(run, id) {
     backend: custom ? get("lab-api").value : "webgl2",
     minutes: id === "stability" ? Number(get("lab-duration").value) : 0,
   };
-  await new Promise(resolve => setTimeout(resolve, 30));
+  await new Promise((resolve) => setTimeout(resolve, 30));
   if (active !== run) return;
   const sample = await execute(id, {
     ...settings,
@@ -473,8 +487,17 @@ async function localTest(run, id) {
       JSON.stringify(r.config) === JSON.stringify(sample.config),
   );
   localRuns.push(sample);
+  addHistory(sample);
   lastResult = sample;
-  finish(tests[id][0] + " · Local preview");
+  const ranked = id === "sb2-ranked";
+  const eligible = ranked && sample.spread <= 0.2;
+  finish(
+    ranked
+      ? eligible
+        ? "SB2 Ranked · Eligible to publish"
+        : "SB2 Ranked · Spread exceeds 20%. Close background apps and repeat to publish."
+      : tests[id][0] + " · Local preview",
+  );
   get("dialog-heading").textContent = "Benchmark complete";
   get("see-results").hidden = false;
   get("summary-detail").append(renderRun(sample, prev));
@@ -498,6 +521,32 @@ async function localTest(run, id) {
     node("br"),
     repeat,
   );
+  if (ranked) {
+    const entry = {
+      workload: rankedId,
+      median: sample.value,
+      passes: sample.passes,
+      duration_ms: sample.duration_ms,
+    };
+    document.dispatchEvent(new CustomEvent("ranked-result", { detail: entry }));
+    const controls = node("div", "", "actions");
+    for (const [label, button, fn] of [
+      ["Compare", "compare-now", compareLocal],
+      ["Publish result", "share-now", offerPublication],
+    ]) {
+      if (button === "share-now" && !eligible) continue;
+      const action = () => {
+        runner.close();
+        fn(entry);
+      };
+      get(button).hidden = false;
+      get(button).onclick = action;
+      const link = node("button", label, "text-action");
+      link.onclick = action;
+      controls.append(link);
+    }
+    left.append(controls);
+  }
   const right = node("div");
   right.append(renderRun(sample, prev));
   card.append(left, right);

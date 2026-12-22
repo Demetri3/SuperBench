@@ -4,9 +4,16 @@
 
 **Run benchmark** opens SB2, a local preview with a provisional 10,000-point reference. It combines single-worker CPU, parallel CPU, WebGL 2 graphics, memory copy, web app updates and gzip compression. See [the methodology](METHODOLOGY.md) for weights, units and verification.
 
-Under **Benchmarks**, choose Gaming, Stability, Multi-Core, Web, AI or Compression to inspect an individual workload. Compare matching runs within the tab or download their measurements under **Results**. AI and Stability are independent of the SB2 score. For public rankings and share links choose **Run SB1**, **Run Core** or a community workload.
+Under **Benchmarks**, choose Gaming, Stability, Multi-Core, Web, AI or Compression to inspect an individual workload. Compare matching runs within the tab or download their measurements under **Results**. AI and Stability are independent of the SB2 score. For public rankings choose **Run SB2 Ranked**, **Run SB1**, **Run Core** or an eligible component test. SB1, Core and the original individual tests also support share links.
 
 Keep the tab visible. Closing the dialog, canceling, or leaving the tab stops a run. Download JSON to retain measurements after closing the tab.
+
+## Track performance and contribute
+
+1. **[Run SB2 Ranked](https://demetri3.github.io/SuperBench/#benchmarks)** starts three consecutive SB2 runs after confirmation. Keep the browser focused, close background apps and use consistent power and cooling. The six component medians determine the score. You can inspect the result privately before deciding whether to publish.
+2. **[Performance history](https://demetri3.github.io/SuperBench/#results)** charts comparable runs by test, revision and settings. Compare recent runs, inspect individual points and track changes from the first to the latest result. Choose **Save on this device** to retain up to 200 summaries in this browser. Save again after new runs. **Clear history** removes the chart and its saved copy. Deleting a Community account does not clear browser storage.
+3. **[Community rankings](https://demetri3.github.io/SuperBench/#rankings)** compares personal bests. Publishing a ranked result also contributes its measurements to the calibration panel. The panel uses the latest published result per contributor, shows the sample size and medians by device class, and offers a JSON download. The 10,000-point reference stays fixed.
+4. **External benchmarks** lists 13 published Speedometer 3.0 measurements from Notebookcheck with direct source links, dates and browser versions where available. Filter the [reference dataset](reference.json) by phone, tablet or laptop on the rankings page. These measurements have their own units and never enter the SB2 leaderboard.
 
 ## Understand and compare community scores
 
@@ -37,7 +44,7 @@ Choose **Save to account** to store a private device independently of a benchmar
 
 ## Publish and compare
 
-1. Run a benchmark and choose **Publish result**. A spread above 20% makes a run ineligible. Repeat under more consistent conditions.
+1. Run SB2 Ranked, SB1, Core or a supported individual test and choose **Publish result**. A spread above 20% makes a run ineligible. Repeat under more consistent conditions.
 2. Choose the correct device class and inspect the exact data. Hardware fields are optional. Select only the fields you want to share.
 3. Approve the transfer to SuperBench Community, then sign in with ChatGPT. The selected draft crosses in a URL fragment and stays in session storage during sign-in.
 4. Choose a public handle, review the data again and approve publication. Your public entry includes the handle, device class, workload, measurements, duration, submission time, and any hardware details you selected.
