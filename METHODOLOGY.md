@@ -1,5 +1,11 @@
 # SuperBench browser methodology
 
+## SB Network · net-http-1
+
+After confirmation, the browser contacts the SuperBench Community endpoint without account cookies. One warm-up is excluded. HTTP latency is the median of eight sequential round trips in milliseconds. Jitter is the mean absolute difference between adjacent samples in collection order. The browser then downloads three 2 MiB generated responses and uploads three 512 KiB generated buffers. The total payload is 7.5 MiB plus probes, acknowledgements and network overhead. The service counts uploaded bytes and discards them. The hosting service receives ordinary request information, including the connecting IP address.
+
+Each rate in decimal Mbps equals (bytes × 8) / (elapsed milliseconds × 1,000). Report the median for each direction. Timing includes HTTP processing and response completion. A failed, canceled, truncated or timed-out transfer discards the run. Compare under consistent Wi-Fi, VPN and device conditions. These short single-stream measurements depend on the route to Community, server work and browser overhead. They cannot establish maximum line capacity, ICMP ping, packet loss or latency to a particular game server. No hardware points are awarded.
+
 ## SB2 preview 1
 
 **Run benchmark** starts the local SB2 preview after confirmation. The score measures work completed through the browser. A device name, reported capacity or worker count never earns points. This preview has provisional scale anchors, pending measurements on a representative sample of real devices.

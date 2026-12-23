@@ -12,6 +12,11 @@ export const tests = {
     "Three consecutive runs",
     "Run SB2 three times using WebGL 2 and the reported worker count. Stay on this tab, close other apps and keep power settings constant. A maximum spread over 20% prevents publication. Publishing is optional.",
   ],
+  network: [
+    "SB Network",
+    "Download, upload, latency & jitter",
+    "Connect to SuperBench Community for 9 HTTP probes and 6 transfers. Uses 7.5 MiB of generated test data plus network overhead. Your IP is visible to the service. No personal files are sent. Data charges may apply.",
+  ],
   gaming: [
     "SB Gaming",
     "3D flythrough",
@@ -105,6 +110,9 @@ export async function execute(
       const canvas = document.createElement("canvas");
       frame.append(canvas);
       parts[key] = await gaming({ ...args, canvas, width, minutes, backend });
+    } else if (key === "network") {
+      const { network } = await import("./network.mjs");
+      parts.network = await network(args);
     } else if (key === "memory") {
       const batch = await memory();
       parts.memory = {
@@ -134,6 +142,7 @@ export async function execute(
   } else {
     value = detail.rate;
     unit = {
+      network: "Mbps",
       gaming: "FPS",
       multi: "Mops/s",
       ai: "images/s",
@@ -155,7 +164,7 @@ export async function execute(
     : { backend: detail?.backend };
   return {
     workload: id,
-    revision,
+    revision: id === "network" ? "net-http-1" : revision,
     config,
     unit,
     value,
@@ -191,6 +200,20 @@ export function renderRun(run, previous) {
   for (const [label, value] of Object.entries(run.metrics)) {
     add(list, "dt", label);
     add(list, "dd", value);
+  }
+  if (run.workload === "network") {
+    const chart = add(fragment, "div", "", "lab-plot ping-plot");
+    const times = run.parts.network.samples;
+    for (const t of times) {
+      const bar = add(chart, "i", "");
+      bar.style.height = Math.max(2, (100 * t) / Math.max(...times)) + "%";
+      bar.title = fmt(t) + " ms";
+    }
+    add(
+      fragment,
+      "small",
+      "Eight HTTP round trips · lower is better. Short transfers measure this route, not your plan’s maximum speed.",
+    );
   }
   if (run.workload === "stability" || run.workload === "gaming") {
     const data = run.parts[run.workload].samples;

@@ -1,7 +1,7 @@
-import { initHistory } from "./history.mjs";
+import { initHistory } from "./history.mjs?v=net1";
 import { rankedId } from "./ranked.mjs";
 import { initReference } from "./reference.mjs";
-import { tests, execute, renderRun, localRuns } from "./lab.mjs?v=rank1";
+import { tests, execute, renderRun, localRuns } from "./lab.mjs?v=net1";
 import {
   points,
   unpack,
@@ -21,7 +21,7 @@ import {
   offerLink,
   compareLocal,
   showAccount,
-} from "./community.js?v=rank1";
+} from "./community.js?v=net1";
 
 export const get = (id) => document.getElementById(id);
 const results = [];
@@ -89,6 +89,11 @@ function setWorkload(id) {
       ? "Local preview · Download JSON to keep results. "
       : "One warm-up and three passes per test. Results stay local until shared. ") +
     "Keep this tab visible. Testing may increase heat and battery use.";
+  get("start").textContent =
+    id === "network" ? "Start network test" : "Start benchmark";
+  if (id === "network")
+    get("conditions").textContent =
+      "Results stay in this tab unless you save or export them. Keep this page visible and pause other downloads.";
   form.querySelector(".consent").hidden = local;
   if (local) {
     get("scan-with-run").checked = false;
@@ -99,11 +104,13 @@ for (const [id, [name, subtitle]] of Object.entries(tests)) {
   confirmSelect.add(new Option(name + " · " + subtitle, id));
   if (id === "sb2" || id === "sb2-ranked") continue;
   const b = node("button", "", "lab-option");
+  if (id === "network") b.classList.add("network-option");
   const text = node("span");
   text.append(node("strong", name), node("small", subtitle));
   b.append(
     icon(
       {
+        network: "Activity",
         gaming: "Gpu",
         stability: "Activity",
         multi: "Cpu",
@@ -116,7 +123,8 @@ for (const [id, [name, subtitle]] of Object.entries(tests)) {
     icon("CirclePlay"),
   );
   b.onclick = () => prepare(id);
-  get("lab-options").append(b);
+  if (id === "network") get("lab-options").prepend(b);
+  else get("lab-options").append(b);
 }
 confirmSelect.add(new Option("Full benchmark · SB1", "sb1"));
 confirmSelect.add(new Option("Core benchmark · CPU + memory", "core1"));

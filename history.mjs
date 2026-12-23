@@ -4,6 +4,7 @@ const labels = {
   "sb2-ranked": "SB2 Ranked",
   sb1: "SB1",
   core1: "Core",
+  network: "SB Network · Download",
   gaming: "SB Gaming",
   stability: "SB Stability",
   multi: "SB Multi-Core",

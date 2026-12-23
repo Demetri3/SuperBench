@@ -369,11 +369,17 @@ export function offerLink(sample) {
     ),
   );
 }
+const login = hosted ? import("./login.mjs") : null;
 async function api(path, method = "GET", data) {
+  const session = hosted ? await (await login).sessionHeaders() : {};
   const response = await fetch("/api/" + path, {
     method,
     cache: "no-store",
-    headers: { "Content-Type": "application/json", "X-SuperBench": "1" },
+    headers: {
+      "Content-Type": "application/json",
+      "X-SuperBench": "1",
+      ...session,
+    },
     body: data ? JSON.stringify(data) : undefined,
   });
   if (response.status === 401) {
@@ -400,7 +406,7 @@ function signIn(draft) {
   content.append(
     element(
       "p",
-      "Sign in with ChatGPT on SuperBench Community. Choose a public handle when you post your first result. Your email stays private.",
+      "Choose a public handle when you first publish. Your email stays private. For an existing ChatGPT account, continue with ChatGPT and use your usual Google or email sign-in.",
     ),
   );
   if (draft) {
@@ -417,9 +423,14 @@ function signIn(draft) {
       ),
     );
   }
+  const choices = element("div", "", "login-actions");
   content.append(
-    link("Sign in with ChatGPT", service + "/signin-with-chatgpt?return_to=/"),
+    choices,
+    link("Continue with ChatGPT", service + "/signin-with-chatgpt?return_to=/"),
   );
+  login
+    .then((module) => module.addProviders(choices, status))
+    .catch(() => status("Additional options are unavailable."));
 }
 function profileDetails(item) {
   const block = element("details");
@@ -441,12 +452,12 @@ export async function showAccount() {
     content.append(
       element(
         "p",
-        "Sign in with ChatGPT on SuperBench Community to manage private devices and public results. This opens a new tab so you can keep your current measurements.",
+        "Choose a sign-in method on SuperBench Community. Existing ChatGPT users can use their usual Google or email sign-in there. This opens a new tab and keeps your measurements here.",
       ),
     );
     const sign = link(
-      "Sign in with ChatGPT",
-      service + "/signin-with-chatgpt?return_to=/",
+      "Continue to SuperBench Community",
+      service + "/#account",
     );
     sign.target = "_blank";
     sign.rel = "noopener noreferrer";
@@ -522,8 +533,17 @@ export async function showAccount() {
       );
       content.append(row);
     }
+    const auth = await login;
     content.append(
-      link("Sign out", "/signout-with-chatgpt?return_to=/", "button"),
+      auth.isExternal()
+        ? button("Sign out", async () => {
+            try {
+              await auth.endLogin();
+            } catch {
+              status("Sign-out failed. Please retry.");
+            }
+          })
+        : link("Sign out", "/signout-with-chatgpt?return_to=/", "button"),
     );
     if (account.handle || account.devices?.length)
       content.append(
@@ -892,9 +912,15 @@ export async function initCommunity(report, isMeasuring, runs, prepare) {
       history.replaceState(null, "", location.pathname);
       if (input.length < 16000) draft = JSON.parse(decodeURIComponent(input));
     } else draft = JSON.parse(sessionStorage.getItem(storageKey));
+    const emailReturn =
+      new URLSearchParams(location.search).get("login") === "done";
+    const oauthReturn = await (await login).finishOAuth();
     sessionStorage.removeItem(storageKey);
     await who();
-    if (location.hash === "#account" && !draft) {
+    if (
+      (location.hash === "#account" || emailReturn || oauthReturn) &&
+      !draft
+    ) {
       history.replaceState(null, "", location.pathname);
       await showAccount();
     }
@@ -909,6 +935,9 @@ export async function initCommunity(report, isMeasuring, runs, prepare) {
       status(
         "Unable to open your draft. Return to your results and try again.",
       );
+    } else {
+      signIn();
+      status("Sign-in could not be completed. Please try again.");
     }
   }
 }
