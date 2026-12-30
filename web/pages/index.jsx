@@ -5,6 +5,9 @@ export const config = { unstable_runtimeJS: false };
 export function getStaticProps() {
   return {
     props: {
+      reference: JSON.parse(
+        fs.readFileSync(path.join(process.cwd(), "../reference.json"), "utf8"),
+      ),
       tools: fs.readFileSync(path.join(process.cwd(), "tools.html"), "utf8"),
       dialogs: fs.readFileSync(
         path.join(process.cwd(), "dialogs.html"),
@@ -80,7 +83,7 @@ function Dial() {
   const ticks = Array.from({ length: 101 }, (_, i) => (
     <path
       key={i}
-      stroke={i < 80 ? "#ffe9df" : "#ff694c"}
+      stroke={i < 80 ? "#d3d0ff" : "#80e7db"}
       transform={"rotate(" + (i * 2.7 - 135) + " 240 240)"}
       d={"M240 50v" + (i % 10 === 0 ? 19 : i % 5 === 0 ? 13 : 8)}
     />
@@ -90,10 +93,10 @@ function Dial() {
       <svg className="dial" viewBox="0 0 480 425" aria-hidden="true">
         <defs>
           <linearGradient id="spectrum" x1="0" x2="1" y1=".65" y2=".35">
-            <stop stopColor="#ffca91" />
-            <stop offset=".37" stopColor="#ff7851" />
-            <stop offset=".67" stopColor="#ff3825" />
-            <stop offset="1" stopColor="#ff1639" />
+            <stop stopColor="#68e6cb" />
+            <stop offset=".37" stopColor="#6daaff" />
+            <stop offset=".67" stopColor="#ae93ff" />
+            <stop offset="1" stopColor="#d099ff" />
           </linearGradient>
           <path
             id="sweep"
@@ -106,7 +109,7 @@ function Dial() {
             cx="240"
             cy="240"
             r="231"
-            stroke="#ff9973"
+            stroke="#9e97fb"
             strokeOpacity=".32"
             strokeDasharray="1 6"
             className="dial-orbit"
@@ -118,7 +121,7 @@ function Dial() {
           />
           <path
             d="M 130 350 A 155.56 155.56 0 1 1 350 350"
-            stroke="#fc9786"
+            stroke="#ae99ff"
             strokeOpacity=".33"
             strokeDasharray="2 5"
           />
@@ -186,79 +189,138 @@ function Dial() {
     </div>
   );
 }
-function Mesh() {
-  return ["#2162f6", "#ff623d"].map((stroke, layer) => (
-    <div key={stroke} className={"terrain terrain-" + layer} aria-hidden="true">
-      <svg viewBox="0 0 1440 320" preserveAspectRatio="none" fill="none">
-        <g
-          stroke={stroke}
-          transform={layer ? "translate(1440 30) scale(-1 .92)" : undefined}
-        >
-          {Array.from({ length: 36 }, (_, i) => (
-            <path
-              key={i}
-              opacity={0.28 + i / 65}
-              d={`M0 ${80 + i * 5} C370 ${520 - i * 5} 870 ${-250 + i * 10} 1440 ${140 + i * 4}`}
-            />
-          ))}
-        </g>
-      </svg>
-    </div>
-  ));
-}
-function Hero() {
+function QuickTests() {
+  const choices = [
+    ["cpu-int-v1", "Cpu", "CPU", "Integer throughput", "#b69aff"],
+    ["gpu-webgl-v1", "Gpu", "Graphics", "WebGL 2 rendering", "#61e3ca"],
+    ["mem-copy-v1", "MemoryStick", "Memory", "Copy bandwidth", "#ffab77"],
+    ["web", "Monitor", "Web", "App responsiveness", "#84afff"],
+  ];
   return (
-    <section className="hero" aria-labelledby="tagline">
-      <Mesh />
-      <div className="wrap hero-layout">
-        <div className="intro">
-          <div className="eyebrow">PC &amp; mobile benchmark</div>
-          <h1 id="tagline">Measure your machine.</h1>
-          <p>
-            Test CPU, graphics and memory in your browser. Compare your SB2
-            score with devices worldwide.
-          </p>
-          <div className="actions">
-            <button className="primary" data-start="">
-              <Icon name="Play" />
-              Run benchmark
-            </button>
-            <button data-scan="">
-              <Icon name="Scan" />
-              Scan device
-            </button>
-          </div>
-          <ul className="perks">
-            <li>
-              <Icon name="ShieldCheck" />
-              Runs locally
-            </li>
-            <li>
-              <Icon name="Monitor" />
-              No install
-            </li>
-            <li>
-              <Icon name="CodeXml" />
-              Open source
-            </li>
-          </ul>
-        </div>
+    <div className="quick-tests">
+      {choices.map(([id, icon, title, subtitle, color], index) => (
+        <button key={id} data-start={id} style={{ "--accent": color }}>
+          <Icon name={icon} />
+          <Icon name="ArrowUpRight" />
+          <strong>{title}</strong>
+          <small>{subtitle}</small>
+          <svg
+            className="pulse-wave"
+            viewBox="0 0 160 64"
+            fill="none"
+            aria-hidden="true"
+          >
+            {Array.from({ length: 14 }, (_, i) => (
+              <path
+                key={i}
+                stroke="currentColor"
+                strokeWidth=".85"
+                opacity={1 - i * 0.053}
+                d={`M0 42 Q20 ${50 - i} 44 36 T80 ${26 + i * 2} C110 ${85 - index * 12} 115 ${-52 + index * 9 + i * 5} 166 ${20 + i * 2}`}
+              />
+            ))}
+          </svg>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function DeviceChart({ reference }) {
+  const classes = ["Smartphone", "Tablet", "Laptop"];
+  const max = Math.max(...reference.rows.map((row) => row.score));
+  return (
+    <section className="device-chart panel" aria-labelledby="chart-title">
+      <div className="row">
+        <h2 id="chart-title">Device comparison</h2>
+        <span className="units">{reference.unit}</span>
       </div>
-      <a href="#benchmarks" className="down" aria-label="Explore benchmarks">
-        <Icon name="ChevronDown" />
-      </a>
-      <button
-        id="motion-toggle"
-        aria-label="Pause animation"
-        className="icon-button"
-        hidden
-      >
-        <Icon name="Pause" />
-      </button>
+      <p>{reference.benchmark} · Published browser measurements</p>
+      <fieldset>
+        <legend className="sr-only">Device class</legend>
+        {classes.map((category, i) => (
+          <label key={category}>
+            <input
+              type="radio"
+              name="device-chart"
+              value={category}
+              defaultChecked={i === 0}
+            />
+            {["Phones", "Tablets", "Laptops"][i]}
+          </label>
+        ))}
+        {classes.map((category) => (
+          <ol key={category} className={category}>
+            {reference.rows
+              .filter((row) => row.category === category)
+              .sort((a, b) => b.score - a.score)
+              .map((row) => (
+                <li key={row.device}>
+                  <a
+                    href={row.source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {row.device} <Icon name="ArrowUpRight" />
+                  </a>
+                  <span className="track">
+                    <span style={{ width: (100 * row.score) / max + "%" }} />
+                  </span>
+                  <strong>{row.score}</strong>
+                </li>
+              ))}
+          </ol>
+        ))}
+      </fieldset>
+      <small>Source: {reference.publisher} · Independent of SB2 scoring</small>
     </section>
   );
 }
-export default function Home({ tools, dialogs }) {
+
+function Overview({ reference }) {
+  return (
+    <section className="wrap hero" aria-labelledby="tagline">
+      <div className="row intro">
+        <div>
+          <h1 id="tagline">Performance overview</h1>
+          <p>Benchmark this device and track your results over time.</p>
+        </div>
+        <div className="actions">
+          <button data-scan="">
+            <Icon name="Scan" />
+            Scan device
+          </button>
+          <button className="primary" data-start="">
+            <Icon name="Play" />
+            Run benchmark
+          </button>
+        </div>
+      </div>
+      <QuickTests />
+      <div className="dashboard">
+        <DeviceChart reference={reference} />
+        <section className="panel gauge-panel" aria-labelledby="gauge-title">
+          <div className="row">
+            <h2 id="gauge-title">Benchmark monitor</h2>
+            <button
+              id="motion-toggle"
+              aria-label="Pause animation"
+              className="icon-button"
+              hidden
+            >
+              <Icon name="Pause" />
+            </button>
+          </div>
+          <Dial />
+          <a href="#results">
+            View results <Icon name="ArrowRight" />
+          </a>
+        </section>
+      </div>
+    </section>
+  );
+}
+export default function Home({ tools, dialogs, reference }) {
   return (
     <>
       <Head>
@@ -273,12 +335,12 @@ export default function Home({ tools, dialogs }) {
       </a>
       <Header />
       <main id="main">
-        <Hero />
+        <Overview reference={reference} />
         <section className="wrap block catalog" id="benchmarks">
-          <div className="redline">
+          <div className="suite">
             <div>
               <div className="eyebrow">Benchmarks / SB2</div>
-              <h2>Push the limit.</h2>
+              <h2>Full benchmark</h2>
               <p>
                 Measure six workloads on a 10,000-point reference scale. Pick
                 SB2 Ranked for three consecutive runs and a shareable score.
@@ -291,7 +353,6 @@ export default function Home({ tools, dialogs }) {
                 <button data-start="sb2-ranked">Run SB2 Ranked</button>
               </div>
             </div>
-            <Dial />
           </div>
           <h3>Choose your test</h3>
           <div id="lab-options" />
