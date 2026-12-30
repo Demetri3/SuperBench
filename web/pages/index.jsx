@@ -80,7 +80,7 @@ function Dial() {
   const ticks = Array.from({ length: 101 }, (_, i) => (
     <path
       key={i}
-      stroke={"hsl(" + (176 + i * 0.84) + " 96% 66%)"}
+      stroke={i < 80 ? "#ffe9df" : "#ff694c"}
       transform={"rotate(" + (i * 2.7 - 135) + " 240 240)"}
       d={"M240 50v" + (i % 10 === 0 ? 19 : i % 5 === 0 ? 13 : 8)}
     />
@@ -90,10 +90,10 @@ function Dial() {
       <svg className="dial" viewBox="0 0 480 425" aria-hidden="true">
         <defs>
           <linearGradient id="spectrum" x1="0" x2="1" y1=".65" y2=".35">
-            <stop stopColor="#33f9ed" />
-            <stop offset=".37" stopColor="#1ad6ff" />
-            <stop offset=".67" stopColor="#478bff" />
-            <stop offset="1" stopColor="#a16bff" />
+            <stop stopColor="#ffca91" />
+            <stop offset=".37" stopColor="#ff7851" />
+            <stop offset=".67" stopColor="#ff3825" />
+            <stop offset="1" stopColor="#ff1639" />
           </linearGradient>
           <path
             id="sweep"
@@ -106,7 +106,7 @@ function Dial() {
             cx="240"
             cy="240"
             r="231"
-            stroke="#64b3ff"
+            stroke="#ff9973"
             strokeOpacity=".32"
             strokeDasharray="1 6"
             className="dial-orbit"
@@ -118,7 +118,7 @@ function Dial() {
           />
           <path
             d="M 130 350 A 155.56 155.56 0 1 1 350 350"
-            stroke="#5183b5"
+            stroke="#fc9786"
             strokeOpacity=".33"
             strokeDasharray="2 5"
           />
@@ -186,21 +186,37 @@ function Dial() {
     </div>
   );
 }
+function Mesh() {
+  return ["#2162f6", "#ff623d"].map((stroke, layer) => (
+    <div key={stroke} className={"terrain terrain-" + layer} aria-hidden="true">
+      <svg viewBox="0 0 1440 320" preserveAspectRatio="none" fill="none">
+        <g
+          stroke={stroke}
+          transform={layer ? "translate(1440 30) scale(-1 .92)" : undefined}
+        >
+          {Array.from({ length: 36 }, (_, i) => (
+            <path
+              key={i}
+              opacity={0.28 + i / 65}
+              d={`M0 ${80 + i * 5} C370 ${520 - i * 5} 870 ${-250 + i * 10} 1440 ${140 + i * 4}`}
+            />
+          ))}
+        </g>
+      </svg>
+    </div>
+  ));
+}
 function Hero() {
   return (
     <section className="hero" aria-labelledby="tagline">
-      <canvas id="signal" aria-hidden="true" />
+      <Mesh />
       <div className="wrap hero-layout">
         <div className="intro">
           <div className="eyebrow">PC &amp; mobile benchmark</div>
-          <h1 id="tagline">
-            How fast is
-            <br />
-            <span>your device?</span>
-          </h1>
+          <h1 id="tagline">Measure your machine.</h1>
           <p>
-            Measure six aspects of browser performance with SB2, or compare your
-            ranked SB2 score with devices worldwide.
+            Test CPU, graphics and memory in your browser. Compare your SB2
+            score with devices worldwide.
           </p>
           <div className="actions">
             <button className="primary" data-start="">
@@ -227,7 +243,6 @@ function Hero() {
             </li>
           </ul>
         </div>
-        <Dial />
       </div>
       <a href="#benchmarks" className="down" aria-label="Explore benchmarks">
         <Icon name="ChevronDown" />
@@ -260,26 +275,29 @@ export default function Home({ tools, dialogs }) {
       <main id="main">
         <Hero />
         <section className="wrap block catalog" id="benchmarks">
-          <div className="eyebrow">Benchmarks</div>
-          <div className="row">
-            <h2>Choose your test</h2>
-            <button className="primary" data-start="">
-              <Icon name="Play" />
-              Run SB2
-            </button>
+          <div className="redline">
+            <div>
+              <div className="eyebrow">Benchmarks / SB2</div>
+              <h2>Push the limit.</h2>
+              <p>
+                Measure six workloads on a 10,000-point reference scale. Pick
+                SB2 Ranked for three consecutive runs and a shareable score.
+              </p>
+              <div className="actions">
+                <button className="primary" data-start="">
+                  <Icon name="Play" />
+                  Run SB2
+                </button>
+                <button data-start="sb2-ranked">Run SB2 Ranked</button>
+              </div>
+            </div>
+            <Dial />
           </div>
-          <p>
-            SB2 combines six measurements on a 10,000-point reference scale.
-            Choose SB2 Ranked below for a three-run comparison. Save your
-            history locally or download JSON.
-          </p>
+          <h3>Choose your test</h3>
           <div id="lab-options" />
           <div className="row classic">
-            <h3>Community benchmarks</h3>
+            <h3>Classic benchmarks</h3>
             <div className="actions">
-              <button className="primary" data-start="sb2-ranked">
-                Run SB2 Ranked
-              </button>
               <button data-start="sb1">Run SB1</button>
               <button data-start="core1">Run Core</button>
             </div>

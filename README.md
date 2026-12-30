@@ -44,7 +44,7 @@ The advisor uses local rules. It does not call an AI provider, upload your answe
 
 ## Motion and apps
 
-The animated landscape pauses automatically during tests. Choose **Pause animation** in the hero to turn motion off in this tab, or use the system reduced-motion setting.
+The animated mesh pauses automatically during tests. Choose **Pause animation** on the homepage to turn motion off in this tab, or use the system reduced-motion setting.
 
 The [Windows and Android test clients](https://github.com/Demetri3/SuperBench/tree/main/native/apps) share these workloads. Measurements come from the platform WebView. Device fields can also come from supported operating system APIs. These labels indicate the source claimed by the client.
 

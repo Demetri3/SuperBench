@@ -1244,13 +1244,14 @@ nav {
   }
 }
 
-/* The instrument and landscape share the same cyan to violet spectrum. */
+/* Pulse workspace */
 :root {
-  --bg: #040710;
-  --blue: #50d6ff;
-  --cyan: #62eaff;
-  --bright: #43d5ff;
-  --line: #20293b;
+  --bg: #101116;
+  --panel: #191a21;
+  --blue: #a7baff;
+  --cyan: #b8abff;
+  --bright: #ac9cff;
+  --line: #30313c;
   --nav-height: 74px;
 }
 .wrap {
@@ -1287,9 +1288,26 @@ nav {
   color: #5eeaff;
 }
 header {
-  background: #040710eb;
-  border-color: #ffffff12;
+  background: #fffffffa;
+  border-color: #e6e7ec;
+  color: #121317;
+  color-scheme: light;
 }
+header .brand, header .git, header nav > a, header #tools summary, header #account, header .menu {
+  color: #17181f;
+}
+header #account, header .menu {
+  background: white;
+  border: 1px solid #c6c9d1;
+  border-radius: 32px;
+}
+header #account:hover, header .menu:hover {background: #eef0f6}
+header nav > a:hover, header #tools summary:hover, header #tools[open] summary,
+header .git:hover, header #count {color: #254cc2}
+header nav.open {background:white}
+header nav.open #tools a {color:#303747}
+header nav.open #tools a:hover {background:#edf2ff}
+header :focus-visible,.hero :focus-visible {outline:3px solid #264cc2;outline-offset:3px}
 nav {
   margin: 0;
   gap: clamp(20px, 2.55vw, 38px);
@@ -1344,87 +1362,64 @@ nav a,
   color: #ebf6ff;
   padding: 10px 21px;
 }
+/* Mesh */
 .hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: clamp(645px, calc(100svh - var(--nav-height)), 990px);
-  display: flex;
+  min-height: clamp(620px, calc(100svh - var(--nav-height)), 920px);
+  display: grid;
   align-items: center;
-  background:
-    radial-gradient(ellipse 45% 65% at 76% 44%, #0c1b3859, transparent),
-    radial-gradient(ellipse 50% 50% at 2% 90%, #00305167, transparent),
-    radial-gradient(ellipse 47% 51% at 98% 90%, #20105580, transparent);
+  background: #fff;
+  color: #111217;
 }
 .hero::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -2;
-  background-image:
-    linear-gradient(#5398e312 1px, transparent 1px),
-    linear-gradient(90deg, #5398e312 1px, transparent 1px);
+  background-image: linear-gradient(#182b5416 1px, transparent 1px),
+    linear-gradient(90deg, #182b5416 1px, transparent 1px);
   background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 45% 62% at 74% 43%, black, transparent);
+  background-position: center;
+  mask-image: linear-gradient(#0003, #000 75%);
 }
-#signal {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  pointer-events: none;
+.hero .hero-layout {
+  display: block;
+  text-align: center;
+  padding: 60px 0 clamp(180px, 25svh, 260px);
 }
-.hero-layout {
-  display: grid;
-  grid-template-columns: 1.13fr 1fr;
-  gap: 3%;
-  align-items: center;
-  padding: 54px 0 clamp(127px, 18vh, 200px);
+.hero .intro {padding:0}
+.hero .intro .eyebrow, .hero .actions, .hero .perks {justify-content:center}
+.hero .intro .eyebrow {color:#3453bf;font-size:12px;letter-spacing:.14em}
+.hero h1 {
+  font-size: clamp(46px, 7.35vw, 104px);
+  letter-spacing: -.078em;
+  line-height: 1.05;
+  margin: 22px 0;
+  text-wrap: balance;
 }
-.intro {
-  padding-left: 1%;
+.hero .intro p {
+  margin: auto;
+  font-size: clamp(17px, 1.55vw, 22px);
+  line-height: 1.5;
+  letter-spacing: -.024em;
+  max-width: 26em;
+  color: #515867;
+  text-wrap: balance;
 }
-.intro .eyebrow {
-  font-size: 13px;
-  letter-spacing: 0.15em;
-  color: #5ee6ff;
-  gap: 14px;
+.hero .actions button {
+  border:1px solid #bdc2cc;
+  color:#15161b;
+  background:white;
+  box-shadow:0 2px 4px #15161b0a;
 }
-.intro .eyebrow:before {
-  content: "";
-  width: 34px;
-  height: 2px;
-  background: #4de5ff;
-  box-shadow: 0 0 12px #0bc4ffaa;
-}
-h1 {
-  font-size: clamp(58px, 7.05vw, 102px);
-  letter-spacing: -0.077em;
-  line-height: 1.015;
-  margin: 25px 0 26px -0.046em;
-  color: #f8fbff;
-}
-h1 span {
-  background: linear-gradient(
-    105deg,
-    #52f0ed 1%,
-    #39cbff 37%,
-    #549bff 66%,
-    #aa85ff 103%
-  );
-  color: transparent;
-  background-clip: text;
-  white-space: nowrap;
-}
-.intro p {
-  font-size: clamp(17px, 1.48vw, 21px);
-  line-height: 1.55;
-  letter-spacing: -0.018em;
-  max-width: 24em;
-  color: #abbad1;
-  text-wrap: pretty;
-}
+.hero .actions button.primary {background:#111217;color:white;border-color:#111217}
+.hero .actions button:hover {background:#edf2ff;color:#153db6}
+.hero .actions button.primary:hover {background:#284cdd;color:white}
+.hero .perks li,.hero .perks .icon {color:#50596c}
+.hero .down, .hero #motion-toggle {color:#14171e;background:#fffe;border:1px solid #d4d9e2;border-radius:50%}
+.hero #motion-toggle:hover,.hero .down:hover {background:#e7efff}
 .hero .actions {
   margin-top: 34px;
   gap: 14px;
@@ -1433,7 +1428,7 @@ h1 span {
   padding: 17px 24px;
   font-size: 16px;
   letter-spacing: -0.02em;
-  border-radius: 10px;
+  border-radius: 40px;
 }
 button.primary,
 .button.primary {
@@ -1477,19 +1472,6 @@ button.primary:enabled:hover {
   user-select: none;
   align-self: center;
 }
-.instrument::before {
-  content: "";
-  position: absolute;
-  inset: 0 -9% -12%;
-  background: radial-gradient(
-    circle,
-    #07142c 0,
-    #061023af 37%,
-    #1f82e81c 46%,
-    transparent 63%
-  );
-  z-index: -1;
-}
 .dial {
   width: 100%;
   display: block;
@@ -1507,7 +1489,7 @@ button.primary:enabled:hover {
   opacity: 0.84;
 }
 #progress-arc {
-  filter: drop-shadow(0 0 4px #34caff66);
+  filter: drop-shadow(0 0 4px #ff443366);
 }
 .readout {
   position: absolute;
@@ -1744,10 +1726,6 @@ dialog p,
     max-height: calc(100dvh - var(--nav-height));
     overflow: auto;
   }
-  .hero-layout {
-    grid-template-columns: 1.15fr 1fr;
-    gap: 1%;
-  }
   .hero .actions {
     gap: 10px;
   }
@@ -1773,34 +1751,6 @@ dialog p,
   .wrap {
     width: min(90%, 550px);
   }
-  .hero-layout {
-    display: flex;
-    flex-direction: column;
-    gap: 35px;
-    padding: 54px 0 108px;
-  }
-  .intro {
-    text-align: center;
-    padding: 0;
-  }
-  .hero .actions,
-  .perks,
-  .intro .eyebrow {
-    justify-content: center;
-  }
-  .intro .eyebrow {
-    font-size: 12px;
-  }
-  h1 {
-    font-size: clamp(40px, 13.5vw, 76px);
-    margin: 20px 0;
-    line-height: 1.035;
-  }
-  .intro p {
-    font-size: 16px;
-    margin: auto;
-    max-width: 27em;
-  }
   .hero .actions {
     margin-top: 24px;
   }
@@ -1812,15 +1762,6 @@ dialog p,
   .perks {
     margin-top: 19px;
     gap: 16px;
-  }
-  .instrument {
-    width: min(88%, 370px);
-  }
-  .hero {
-    min-height: 0;
-  }
-  .hero::before {
-    mask-image: radial-gradient(ellipse 78% 48% at 50% 70%, black, transparent);
   }
   .block {
     padding: 52px 0;
@@ -1843,10 +1784,6 @@ dialog p,
   }
 }
 @media (max-width: 470px) {
-  .hero-layout {
-    padding-top: 40px;
-    gap: 28px;
-  }
   .brand {
     font-size: 19px;
     gap: 6px;
@@ -1860,9 +1797,6 @@ dialog p,
   }
   .git {
     display: none;
-  }
-  .intro p {
-    font-size: 16px;
   }
   .perks {
     gap: 12px;
@@ -1919,9 +1853,6 @@ dialog p,
   :root {
     --nav-height: 64px;
   }
-  .hero-layout {
-    padding-bottom: 124px;
-  }
   #community-content > button + button {
     margin-left: 0;
   }
@@ -1969,7 +1900,7 @@ dialog p,
   color: var(--cyan);
 }
 #run-arc {
-  filter: drop-shadow(0 0 4px #34caff60);
+  filter: drop-shadow(0 0 4px #ff382560);
 }
 #running #status {
   text-align: center;
@@ -1983,43 +1914,14 @@ dialog p,
   margin: 0;
 }
 .terrain {
-  position: absolute;
-  z-index: -1;
-  width: 106%;
-  height: var(--ridge-height, 320px);
-  left: -3%;
-  bottom: -24px;
-  pointer-events: none;
-  mask-image: linear-gradient(transparent, #000 18%, #000 56%, transparent 94%);
+  position:absolute;
+  inset:auto -3% -2% -3%;
+  height:clamp(170px,32%,320px);
+  z-index:-1;
+  pointer-events:none;
 }
-.terrain canvas,
-.terrain svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.terrain svg {
-  overflow: visible;
-  fill: none;
-}
-.terrain path {
-  stroke: #90f5ff;
-  stroke-width: 1.45;
-  stroke-linecap: round;
-  stroke-dasharray: 0.15 0.15 0.35 0.15 1.75 97.45;
-  opacity: 0.87;
-}
-.terrain-1 path {
-  stroke: #bcbeff;
-  stroke-width: 1.25;
-}
-.terrain path:nth-child(2) {
-  opacity: 0.62;
-}
-.terrain path:nth-child(3) {
-  opacity: 0.44;
-}
+.terrain svg {width:100%; height:100%}
+.terrain path {vector-effect:non-scaling-stroke}
 .dial-spark {
   opacity: 0;
 }
@@ -2032,29 +1934,6 @@ dialog p,
   }
   .terrain-1 {
     animation: swell-back 16s ease-in-out infinite alternate;
-  }
-  .terrain path {
-    animation: trace-wave 9s linear infinite;
-    animation-delay: -1.2s;
-  }
-  .terrain-1 path {
-    animation-duration: 13s;
-    animation-delay: -5s;
-    animation-direction: reverse;
-  }
-  .terrain path:nth-child(2) {
-    animation-delay: -7s;
-    animation-duration: 10s;
-  }
-  .terrain path:nth-child(3) {
-    animation-delay: -4.5s;
-    animation-duration: 8s;
-  }
-  .terrain-1 path:nth-child(2) {
-    animation-delay: -2s;
-  }
-  .terrain-1 path:nth-child(3) {
-    animation-delay: -7.5s;
   }
   .dial-orbit {
     transform-origin: 240px 240px;
@@ -2107,11 +1986,6 @@ dialog p,
   }
   to {
     transform: translate3d(-2%, 2%, 0) scaleY(0.95);
-  }
-}
-@keyframes trace-wave {
-  to {
-    stroke-dashoffset: -100;
   }
 }
 @keyframes orbit {
@@ -2185,6 +2059,7 @@ dialog p,
   scroll-behavior: auto;
 }
 .motion-off .hero *,
+.motion-off .instrument *,
 .hero.motion-idle * {
   animation-play-state: paused !important;
 }
@@ -2494,3 +2369,58 @@ dialog p,
 #community-content .login-actions {display:grid;gap:10px;margin-block:16px}
 .login-actions button,.login-actions a {width:100%;white-space:normal}
 .login-actions input {width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+
+/* Redline uses the same progress scale as the running dialog. */
+.redline {
+  display:grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items:center;
+  gap:4%;
+  border:1px solid #713331;
+  border-radius:24px;
+  padding:clamp(24px,4vw,62px);
+  margin-bottom:48px;
+  background:radial-gradient(ellipse 48% 88% at 77% 46%, #b11c12, #500c0d 48%, transparent), #170b0e;
+}
+.redline .eyebrow, #runner .eyebrow, .run-dial span {color:#ffb2a5}
+.redline h2 {
+  font-style:italic;
+  font-size:clamp(48px,6vw,88px);
+  line-height:1;
+  margin:20px 0;
+  letter-spacing:-.075em;
+}
+.redline p {color:#f4dcdc;max-width:37ch}
+.redline .actions {margin-top:28px;flex-wrap:wrap}
+.redline button:not(.primary) {background:transparent;border-color:#ffffff69;color:white}
+.redline button:not(.primary):hover {background:#fff2}
+.redline .primary, #runner .primary {
+  background:#d32a16;
+  color:white;
+  border-color:#ff6146;
+  box-shadow:none;
+}
+.redline .primary:enabled:hover, #runner .primary:enabled:hover {background:#ae200f;box-shadow:none}
+.redline .readout .icon, .redline .channels .icon, .redline .readout span {color:#ffe7de;filter:none}
+.redline .readout strong, .run-dial strong {font-style:italic}
+.redline .dial .scale {fill:#ffe2dc}
+.redline .channels button {border:0}
+#runner {background:radial-gradient(ellipse at top right,#511c1c,transparent 65%),#180f12;border-color:#753732}
+#runner .run-dial svg path:first-child {stroke:#63302e}
+#runner .run-dial svg path:nth-child(2) {stroke:#ffb9a5}
+#runner select {background-color:#291a20;border-color:#82524f}
+#runner .conditions {color:#dfcaca}
+#results .result, #results #empty-results {background:#191a21;border:1px solid var(--line);border-radius:16px}
+#results button:not(.text-action) {background:#22232e;border-color:#414250;color:#efedff}
+#results button:enabled:hover {border-color:#b8abff}
+#results select {background-color:#1c1d25;border-color:#414250}
+@media(max-width:750px){
+  .hero {min-height:clamp(570px,calc(95svh - var(--nav-height)),760px)}
+  .hero .hero-layout {padding:48px 0 180px}
+  .hero h1 {font-size:clamp(44px,12.4vw,74px)}
+  .hero .actions,.hero .perks {flex-wrap:wrap}
+  .hero .intro p {font-size:16px}
+  .terrain {height:150px}
+  .redline {grid-template-columns:1fr;gap:24px;background:radial-gradient(ellipse at 50% 78%,#991813,transparent 54%),#170b0e}
+  .redline .instrument {justify-self:center;width:min(100%,360px)}
+}

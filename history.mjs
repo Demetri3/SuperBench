@@ -90,19 +90,24 @@ const labelFor = ({ workload, revision, config: c, unit }) =>
 
 const template = `
 <style>
-.sb-trend{border:1px solid #22354f;background:linear-gradient(130deg,#0e1a2e,#090e19 85%);border-radius:18px;padding:clamp(15px,2vw,26px);margin:26px 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.sb-trend{border:1px solid #30313c;background:#131419;border-radius:18px;padding:clamp(15px,2vw,26px);margin:26px 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .sb-trend h3{color:var(--text);font-size:20px;letter-spacing:-.04em;margin:0}
 .sb-trend .trend-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
 .sb-trend .trend-filter{display:flex;gap:8px;flex-wrap:wrap;flex:1 0 min(100%,370px);max-width:576px;min-width:0}
 .sb-trend select{flex:1 1 190px;min-width:0;appearance:auto;padding:10px;margin:0;color:var(--text)}
 .sb-trend select+select{flex:0 1 134px}
-.sb-trend .trend-grid{display:flex;flex-wrap:wrap;gap:12px 40px;margin:22px 0 12px}
+.sb-trend .trend-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
 .sb-trend strong{display:block;color:var(--text);font:500 clamp(18px,2vw,25px)/1.5 var(--mono)}
-.sb-trend .trend-grid span:first-child strong{color:var(--cyan)}
+@media(max-width:760px){.sb-trend .trend-grid{grid-template-columns:repeat(2,1fr)}}
+.sb-trend .trend-grid span{background:#1c1d25;border:1px solid #32333e;border-radius:12px;padding:clamp(10px,1.6vw,20px)}
+.sb-trend .trend-grid strong{margin-top:8px;letter-spacing:-.05em}
+.sb-trend .trend-grid span:first-child strong{color:#bbaaff}
+.sb-trend .trend-grid span:nth-child(2) strong{color:#6ce4ca}
+.sb-trend .trend-grid span:last-child strong{color:#92bfff}
 .sb-trend svg{display:block;width:100%;height:172px;touch-action:pan-y;cursor:crosshair;outline-offset:5px}
 .sb-trend output,.sb-trend .trend-note{display:block;font-size:13px;margin-top:10px}
 .sb-trend output{color:#c7d9f3;font-family:var(--mono)}
-.sb-trend .trend-actions{border-top:1px solid #22354f;padding-top:16px;margin-top:16px;justify-content:flex-start}
+.sb-trend .trend-actions{border-top:1px solid #30313c;padding-top:16px;margin-top:16px;justify-content:flex-start}
 .sb-trend .trend-actions button{font-size:13px;padding:9px 14px;min-height:40px}
 .sb-trend .trend-empty{margin-top:9px}
 </style>
@@ -119,7 +124,8 @@ const template = `
   <div class="trend-grid">
     <span>Latest <strong></strong></span>
     <span>Best shown <strong></strong></span>
-    <span>Change from first shown <strong></strong></span>
+    <span>From first shown <strong></strong></span>
+    <span>Runs shown <strong></strong></span>
   </div>
   <svg role="slider" tabindex="0" aria-label="Explore runs in order with the arrow keys" aria-valuemin="1"></svg>
   <output></output>
@@ -175,7 +181,7 @@ function plot(svg, output, rows) {
       x2: right,
       y1: yy,
       y2: yy,
-      stroke: "#23344d",
+      stroke: "#393948",
       "stroke-dasharray": "4 4",
     });
     add("text", { ...style, x: 0, y: yy + 4 }, tickNum.format(v));
@@ -183,13 +189,13 @@ function plot(svg, output, rows) {
   if (rows.length > 1) {
     add("polygon", {
       points: left + ",145 " + line + " " + right + ",145",
-      fill: "#44bdff",
+      fill: "#ac9cff",
       "fill-opacity": ".10",
     });
     add("polyline", {
       points: line,
       fill: "none",
-      stroke: "#62daff",
+      stroke: "#ac9cff",
       "stroke-width": 2.4,
       "stroke-linejoin": "round",
     });
@@ -202,7 +208,7 @@ function plot(svg, output, rows) {
         cx: x(i),
         cy: y(v),
         r: 3.5,
-        fill: "#79dfff",
+        fill: "#c6baff",
         stroke: "#091322",
       }),
     );
@@ -270,7 +276,7 @@ export function initHistory(root) {
   root.classList.add("sb-trend");
   root.innerHTML = template;
   const [series, range] = root.querySelectorAll("select");
-  const [latest, best, delta] = root.querySelectorAll("strong");
+  const [latest, best, delta, count] = root.querySelectorAll("strong");
   const [save, clear] = root.querySelectorAll("button");
   const select = (s) => root.querySelector(s);
   const svg = select("svg"),
@@ -302,6 +308,7 @@ export function initHistory(root) {
     rows = seriesFor(points, points[Number(series.value)], Number(range.value));
     const value = rows.at(-1).value;
     select(".trend-context").textContent = labelFor(rows.at(-1));
+    count.textContent = rows.length;
     latest.textContent = number.format(value);
     best.textContent = number.format(Math.max(...rows.map((r) => r.value)));
     const change = 100 * (value / rows[0].value - 1);

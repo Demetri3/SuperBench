@@ -1,4 +1,4 @@
-import { initHistory } from "./history.mjs?v=net1";
+import { initHistory } from "./history.mjs?v=mesh1";
 import { rankedId } from "./ranked.mjs";
 import { initReference } from "./reference.mjs";
 import { tests, execute, renderRun, localRuns } from "./lab.mjs?v=net1";
@@ -11,7 +11,7 @@ import {
   SCORE_VERSION,
 } from "./score.js";
 import { scanDevice } from "./device.js";
-import { initMotion } from "./motion.js?v=2623b24";
+import { initMotion } from "./motion.js?v=mesh1";
 import { initPickers } from "./picker.js?v=1";
 import { initAdvisor } from "./advisor.js";
 import { workloads, median, fields, categories } from "./workloads.js";
