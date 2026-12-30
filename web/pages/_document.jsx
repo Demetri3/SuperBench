@@ -3,7 +3,7 @@ export default function Document() {
   return (
     <Html lang="en">
       <Head>
-        <meta name="theme-color" content="#101116" />
+        <meta name="theme-color" content="#0d0f13" />
         <link rel="icon" href="./icon.svg" />
         <link
           rel="preload"
@@ -12,8 +12,8 @@ export default function Document() {
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        <link rel="stylesheet" href="./style.css?v=pulse1" />
-        <script type="module" src="./benchmark.js?v=pulse1" />
+        <link rel="stylesheet" href="./style.css?v=deck1" />
+        <script type="module" src="./benchmark.js?v=deck1" />
       </Head>
       <body id="top">
         <Main />

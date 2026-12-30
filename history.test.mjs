@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { historyPoint, seriesFor } from "./history.mjs";
+import { historyPoint, seriesFor, recentSB2 } from "./history.mjs";
 
 const point = {
   workload: "gaming",
@@ -55,4 +55,23 @@ test("SB1, Core, SB2 and ranked SB2 series remain independent", () => {
   );
   assert.ok(rows.every(Boolean));
   for (const row of rows) assert.deepEqual(seriesFor(rows, row), [row]);
+});
+
+test("homepage compares the latest local SB2 series and respects the selected range", () => {
+  const local = { ...point, workload: "sb2", unit: "SB2 points" };
+  const ranked = {
+    ...local,
+    workload: "sb2-ranked",
+    measured_at: "2026-01-08T10:00:00Z",
+  };
+  assert.deepEqual(recentSB2([point, ranked], 30), []);
+  const later = { ...local, value: 124, measured_at: "2026-01-04T10:00:00Z" };
+  const changed = {
+    ...local,
+    revision: "old",
+    measured_at: "2026-01-02T10:00:00Z",
+  };
+  const data = [ranked, later, changed, local, point];
+  assert.deepEqual(recentSB2(data, 30), [local, later]);
+  assert.deepEqual(recentSB2(data, 1), [later]);
 });

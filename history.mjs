@@ -271,7 +271,67 @@ function plot(svg, output, rows) {
   };
 }
 
+// Keep the preview suite separate from ranked runs and other scoring scales.
+export function recentSB2(points, count) {
+  const latest = points.reduce(
+    (last, point) =>
+      point.workload === "sb2" &&
+      (!last || Date.parse(point.measured_at) >= Date.parse(last.measured_at))
+        ? point
+        : last,
+    null,
+  );
+  return latest ? seriesFor(points, latest, count) : [];
+}
+
+function initScorecard(root) {
+  if (!root) return () => {};
+  const range = root.querySelector("select");
+  const delta = root.querySelector(".delta");
+  const bars = root.querySelector(".bars");
+  function update(points) {
+    const rows = recentSB2(points, Number(range.value));
+    const n = rows.length;
+    const latest = rows.at(-1)?.value;
+    range.disabled = n === 0;
+    root.querySelector(".latest-value").textContent = n
+      ? number.format(latest)
+      : "—";
+    root.querySelector("#trend-count").textContent = n
+      ? n + (n === 1 ? " run" : " runs")
+      : "No runs yet";
+    root.querySelector("#trend-label").textContent =
+      n > 1
+        ? "Points compared with first run shown"
+        : n
+          ? "Points · Run SB2 again to compare."
+          : "Run SB2 to see your first score.";
+    delta.hidden = n < 2;
+    if (n > 1) {
+      const change = 100 * (latest / rows[0].value - 1);
+      delta.textContent = (change > 0 ? "+" : "") + number.format(change) + "%";
+      delta.classList.toggle("loss", change < 0);
+    }
+    const peak = Math.max(1, ...rows.map((row) => row.value));
+    bars.replaceChildren(
+      ...rows.map((row) => {
+        const bar = document.createElement("i");
+        bar.style.height = (100 * row.value) / peak + "%";
+        bar.title =
+          date.format(new Date(row.measured_at)) +
+          " · " +
+          number.format(row.value) +
+          " points";
+        return bar;
+      }),
+    );
+    range.onchange = () => update(points);
+  }
+  return update;
+}
+
 export function initHistory(root) {
+  const updateScorecard = initScorecard(document.getElementById("latest-sb2"));
   if (!root) return () => {};
   root.classList.add("sb-trend");
   root.innerHTML = template;
@@ -320,6 +380,7 @@ export function initHistory(root) {
     plot(svg, output, rows);
   }
   function render() {
+    updateScorecard(points);
     select(".trend-empty").hidden = !!points.length;
     select(".trend-data").hidden = select(".trend-filter").hidden =
       !points.length;

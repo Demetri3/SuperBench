@@ -1,4 +1,4 @@
-import { initHistory } from "./history.mjs?v=mesh1";
+import { initHistory } from "./history.mjs?v=deck1";
 import { rankedId } from "./ranked.mjs";
 import { initReference } from "./reference.mjs";
 import { tests, execute, renderRun, localRuns } from "./lab.mjs?v=net1";
@@ -34,7 +34,7 @@ const runner = get("runner");
 
 const confirmSelect = get("confirm-workload");
 const passCount = 3;
-let active, lastResult;
+let active;
 let current = "sb1";
 
 const menu = document.querySelector(".menu");
@@ -128,8 +128,7 @@ for (const [id, [name, subtitle]] of Object.entries(tests)) {
 }
 confirmSelect.add(new Option("Full benchmark · SB1", "sb1"));
 confirmSelect.add(new Option("Core benchmark · CPU + memory", "core1"));
-for (const tab of document.querySelectorAll("[data-category]")) {
-  const category = tab.dataset.category;
+for (const category of ["CPU", "GPU", "Memory"]) {
   const group = node("div", "", "group");
   const heading = node("h3", category);
   heading.prepend(
@@ -146,7 +145,6 @@ for (const tab of document.querySelectorAll("[data-category]")) {
     button.onclick = () => prepare(id);
     group.append(button);
   }
-  tab.onclick = () => prepare(options.firstElementChild.value);
   confirmSelect.append(options);
   get("catalog").append(group);
 }
@@ -179,8 +177,6 @@ function stop() {
   clearTimeout(active.timeout);
   active.worker?.terminate();
   document.body.classList.remove("testing");
-  get("progress-arc").removeAttribute("stroke-dasharray");
-  updateDial(lastResult);
   active = undefined;
   document.dispatchEvent(new CustomEvent("measurement", { detail: false }));
 }
@@ -221,23 +217,49 @@ document.addEventListener("visibilitychange", () => {
     finish("The tab became hidden. Keep it visible during the next run.");
 });
 
-function updateDial(sample) {
-  if (sample?.revision) {
-    get("dial-value").textContent = new Intl.NumberFormat("en", {
-      notation: "compact",
-      maximumFractionDigits: 1,
-    }).format(sample.value);
-    get("dial-caption").textContent = sample.unit;
-    return;
+// Six rings partition overall progress. They are not component scores.
+const rings = [];
+function startOrbit(id) {
+  const svg = get("orbit");
+  svg.replaceChildren();
+  rings.length = 0;
+  const colors = [
+    "#ac98ff",
+    "#75e7d2",
+    "#ffa978",
+    "#89c1ff",
+    "#f19dbe",
+    "#e7e879",
+  ];
+  const count = id === "sb2" || id === "sb2-ranked" ? 6 : 1;
+  for (let i = 0; i < count; i++) {
+    const track = document.createElementNS(svg.namespaceURI, "circle");
+    track.setAttribute("cx", 150);
+    track.setAttribute("cy", 150);
+    track.setAttribute("r", 140 - i * 13);
+    track.setAttribute("stroke", "#34333e");
+    const arc = track.cloneNode();
+    arc.setAttribute("transform", "rotate(-90 150 150)");
+    arc.setAttribute("stroke", colors[i]);
+    arc.setAttribute("pathLength", "100");
+    arc.setAttribute("stroke-linecap", "round");
+    rings.push(arc);
+    svg.append(track, arc);
   }
-  get("dial-value").textContent = sample ? String(sample.points) : "Ready";
-  get("dial-caption").textContent = !sample
-    ? "SB2 preview"
-    : sample.workload === "sb1"
-      ? "SB1 points"
-      : sample.workload === "core1"
-        ? "Core points"
-        : workloads[sample.workload][0] + " points";
+  updateOrbit(0, "Starting");
+}
+function updateOrbit(percent, label) {
+  get("run-value").textContent = percent + "%";
+  get("run-label").textContent = label;
+  const progress = runner.querySelector("progress");
+  progress.max = 100;
+  progress.value = percent;
+  rings.forEach((arc, i) => {
+    const fill = Math.max(0, Math.min(100, percent * rings.length - i * 100));
+    const dash = fill + " 101";
+    if (arc.getAttribute("stroke-dasharray") !== dash)
+      arc.setAttribute("stroke-dasharray", dash);
+  });
 }
 function score(sample) {
   const label = node("div", "", "score");
@@ -335,7 +357,6 @@ function record(id, batches, unavailable) {
       value: index,
       measured_at: sample.measured_at,
     });
-  lastResult = sample;
   document.dispatchEvent(new Event("result-added"));
   const variation = quality(id, values);
   get("share-now").hidden = variation > 0.2;
@@ -424,28 +445,17 @@ function measure(run, id, offset, total) {
       if (current === "sb2-ranked") return;
       if (current === "sb2") {
         const pct = 20 + Math.round((pass / 3) * 20);
-        get("run-value").textContent = pct + "%";
-        get("run-label").textContent = "Memory";
+        updateOrbit(pct, "Memory");
         get("status").textContent = "Memory copy · " + pct + "%";
-        get("run-arc").setAttribute("stroke-dasharray", pct + " 100");
-        runner.querySelector("progress").value = pct;
         return;
       }
       const count = offset + pass;
       const percent = Math.round((count / total) * 100);
-      const progress = runner.querySelector("progress");
-      progress.max = total;
-      progress.value = count;
       get("status").textContent =
         workloads[id][1] +
         " · " +
         (pass ? "Pass " + pass + " of 3" : "Warming up…");
-      get("run-value").textContent = percent + "%";
-      get("run-label").textContent = workloads[id][0];
-      get("run-arc").setAttribute("stroke-dasharray", percent + " 100");
-      get("dial-value").textContent = percent + "%";
-      get("dial-caption").textContent = workloads[id][0];
-      get("progress-arc").setAttribute("stroke-dasharray", percent + " 100");
+      updateOrbit(percent, workloads[id][0]);
     };
     update(0);
     run.timeout = setTimeout(
@@ -480,12 +490,7 @@ async function localTest(run, id) {
       if (active !== run) return;
       const pct = Math.round(fraction * 100);
       get("status").textContent = status + " · " + pct + "%";
-      get("run-label").textContent = tests[id][0];
-      get("run-value").textContent = pct + "%";
-      get("run-arc").setAttribute("stroke-dasharray", pct + " 100");
-      const bar = runner.querySelector("progress");
-      bar.max = 100;
-      bar.value = pct;
+      updateOrbit(pct, tests[id][0]);
     },
   });
   if (active !== run) return;
@@ -496,7 +501,6 @@ async function localTest(run, id) {
   );
   localRuns.push(sample);
   addHistory(sample);
-  lastResult = sample;
   const ranked = id === "sb2-ranked";
   const eligible = ranked && sample.spread <= 0.2;
   finish(
@@ -571,11 +575,8 @@ form.onsubmit = async (event) => {
   const id = current;
   const plan = suiteFor(id) || [id];
   stage("running", tests[id]?.[0] || workloads[id][1]);
-  get("run-value").textContent = "0%";
-  get("run-label").textContent = "Starting";
-  get("run-arc").setAttribute("stroke-dasharray", "0 100");
+  startOrbit(id);
   get("status").textContent = "Preparing…";
-  runner.querySelector("progress").value = 0;
   get("cancel").focus();
   document.body.classList.add("testing");
   document.dispatchEvent(new CustomEvent("measurement", { detail: true }));

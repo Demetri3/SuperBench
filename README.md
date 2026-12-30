@@ -44,7 +44,9 @@ The advisor uses local rules. It does not call an AI provider, upload your answe
 
 ## Motion and apps
 
-The overview links to individual tests and shows Notebookcheck’s Speedometer 3.0 results by device class. These external measurements are independent of SB2. The gauge pauses automatically during tests. Choose **Pause animation** in the benchmark monitor to turn motion off in this tab, or use the system reduced-motion setting.
+The overview shows your latest local SB2 score. Choose the last 5, 10 or 30 comparable runs to see the change from the first run shown. Ranked runs and other tests stay separate. Use **Results → Save on this device** to keep history across visits.
+
+The six rings show overall SB2 progress. During graphics and web workloads the test itself can occupy the display. Use the motion control below the dashboard or the system reduced-motion setting to disable animations. Notebookcheck’s published Speedometer 3.0 results remain under **Rankings → External benchmarks**. They do not affect scoring.
 
 The [Windows and Android test clients](https://github.com/Demetri3/SuperBench/tree/main/native/apps) share these workloads. Measurements come from the platform WebView. Device fields can also come from supported operating system APIs. These labels indicate the source claimed by the client.
 

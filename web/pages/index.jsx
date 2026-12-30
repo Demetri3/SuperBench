@@ -5,9 +5,6 @@ export const config = { unstable_runtimeJS: false };
 export function getStaticProps() {
   return {
     props: {
-      reference: JSON.parse(
-        fs.readFileSync(path.join(process.cwd(), "../reference.json"), "utf8"),
-      ),
       tools: fs.readFileSync(path.join(process.cwd(), "tools.html"), "utf8"),
       dialogs: fs.readFileSync(
         path.join(process.cwd(), "dialogs.html"),
@@ -32,6 +29,7 @@ function Header() {
           SuperBench
         </a>
         <nav id="nav-links" aria-label="Main">
+          <a href="#top">Overview</a>
           <a href="#benchmarks">Benchmarks</a>
           <a href="#rankings">Rankings</a>
           <a href="#device">My device</a>
@@ -78,117 +76,6 @@ function Header() {
     </header>
   );
 }
-function Dial() {
-  // Calibrated SVG ticks share the progress arc's 270 degree sweep.
-  const ticks = Array.from({ length: 101 }, (_, i) => (
-    <path
-      key={i}
-      stroke={i < 80 ? "#d3d0ff" : "#80e7db"}
-      transform={"rotate(" + (i * 2.7 - 135) + " 240 240)"}
-      d={"M240 50v" + (i % 10 === 0 ? 19 : i % 5 === 0 ? 13 : 8)}
-    />
-  ));
-  return (
-    <div className="instrument" id="benchmark">
-      <svg className="dial" viewBox="0 0 480 425" aria-hidden="true">
-        <defs>
-          <linearGradient id="spectrum" x1="0" x2="1" y1=".65" y2=".35">
-            <stop stopColor="#68e6cb" />
-            <stop offset=".37" stopColor="#6daaff" />
-            <stop offset=".67" stopColor="#ae93ff" />
-            <stop offset="1" stopColor="#d099ff" />
-          </linearGradient>
-          <path
-            id="sweep"
-            d="M 97.87 382.13 A 201 201 0 1 1 382.13 382.13"
-            pathLength="100"
-          />
-        </defs>
-        <g fill="none">
-          <circle
-            cx="240"
-            cy="240"
-            r="231"
-            stroke="#9e97fb"
-            strokeOpacity=".32"
-            strokeDasharray="1 6"
-            className="dial-orbit"
-          />
-          <path
-            d="M 84 396 A 220.6 220.6 0 1 1 396 396"
-            stroke="#6799d6"
-            strokeOpacity=".35"
-          />
-          <path
-            d="M 130 350 A 155.56 155.56 0 1 1 350 350"
-            stroke="#ae99ff"
-            strokeOpacity=".33"
-            strokeDasharray="2 5"
-          />
-          <use
-            href="#sweep"
-            stroke="url(#spectrum)"
-            strokeWidth="12"
-            className="aura"
-          />
-          <use
-            href="#sweep"
-            stroke="url(#spectrum)"
-            strokeWidth="7"
-            strokeLinecap="round"
-            id="progress-arc"
-          />
-          <use
-            href="#sweep"
-            className="dial-spark"
-            stroke="#ecffff"
-            strokeLinecap="round"
-            strokeWidth="6"
-            strokeDasharray="2.4 110"
-          />
-          <g strokeWidth="2" stroke="url(#spectrum)" className="ticks">
-            {ticks}
-          </g>
-        </g>
-        <g className="scale" textAnchor="middle">
-          {[0, 25, 50, 75, 100].map((n) => {
-            const t = ((n * 2.7 - 135) * Math.PI) / 180;
-            return (
-              <text
-                key={n}
-                x={240 + 137 * Math.sin(t)}
-                y={245 - 137 * Math.cos(t)}
-              >
-                {n}
-              </text>
-            );
-          })}
-        </g>
-      </svg>
-      <div className="readout">
-        <Icon name="Activity" />
-        <strong id="dial-value">Ready</strong>
-        <span id="dial-caption">SB2 preview</span>
-      </div>
-      <div className="channels">
-        {[
-          ["Cpu", "CPU"],
-          ["Gpu", "GPU"],
-          ["MemoryStick", "Memory"],
-        ].map(([name, label]) => (
-          <button
-            key={label}
-            data-category={label}
-            aria-label={"Choose " + label + " test"}
-          >
-            <Icon name={name} />
-            {label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 function QuickTests() {
   const choices = [
     ["cpu-int-v1", "Cpu", "CPU", "Integer throughput", "#b69aff"],
@@ -197,130 +84,171 @@ function QuickTests() {
     ["web", "Monitor", "Web", "App responsiveness", "#84afff"],
   ];
   return (
-    <div className="quick-tests">
-      {choices.map(([id, icon, title, subtitle, color], index) => (
-        <button key={id} data-start={id} style={{ "--accent": color }}>
-          <Icon name={icon} />
-          <Icon name="ArrowUpRight" />
-          <strong>{title}</strong>
-          <small>{subtitle}</small>
-          <svg
-            className="pulse-wave"
-            viewBox="0 0 160 64"
-            fill="none"
-            aria-hidden="true"
-          >
-            {Array.from({ length: 14 }, (_, i) => (
-              <path
-                key={i}
-                stroke="currentColor"
-                strokeWidth=".85"
-                opacity={1 - i * 0.053}
-                d={`M0 42 Q20 ${50 - i} 44 36 T80 ${26 + i * 2} C110 ${85 - index * 12} 115 ${-52 + index * 9 + i * 5} 166 ${20 + i * 2}`}
-              />
-            ))}
-          </svg>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function DeviceChart({ reference }) {
-  const classes = ["Smartphone", "Tablet", "Laptop"];
-  const max = Math.max(...reference.rows.map((row) => row.score));
-  return (
-    <section className="device-chart panel" aria-labelledby="chart-title">
+    <section>
       <div className="row">
-        <h2 id="chart-title">Device comparison</h2>
-        <span className="units">{reference.unit}</span>
+        <h2>Quick tests</h2>
+        <a className="more" href="#benchmarks">
+          All tests <Icon name="ArrowRight" />
+        </a>
       </div>
-      <p>{reference.benchmark} · Published browser measurements</p>
-      <fieldset>
-        <legend className="sr-only">Device class</legend>
-        {classes.map((category, i) => (
-          <label key={category}>
-            <input
-              type="radio"
-              name="device-chart"
-              value={category}
-              defaultChecked={i === 0}
-            />
-            {["Phones", "Tablets", "Laptops"][i]}
-          </label>
+      <div className="tests">
+        {choices.map(([id, icon, title, subtitle, color]) => (
+          <button key={id} data-start={id} style={{ "--accent": color }}>
+            <Icon name={icon} />
+            <span>
+              {title}
+              <span className="sub">{subtitle}</span>
+            </span>
+            <Icon name="ArrowUpRight" />
+          </button>
         ))}
-        {classes.map((category) => (
-          <ol key={category} className={category}>
-            {reference.rows
-              .filter((row) => row.category === category)
-              .sort((a, b) => b.score - a.score)
-              .map((row) => (
-                <li key={row.device}>
-                  <a
-                    href={row.source}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {row.device} <Icon name="ArrowUpRight" />
-                  </a>
-                  <span className="track">
-                    <span style={{ width: (100 * row.score) / max + "%" }} />
-                  </span>
-                  <strong>{row.score}</strong>
-                </li>
-              ))}
-          </ol>
-        ))}
-      </fieldset>
-      <small>Source: {reference.publisher} · Independent of SB2 scoring</small>
+      </div>
     </section>
   );
 }
-
-function Overview({ reference }) {
+function FullTest() {
   return (
-    <section className="wrap hero" aria-labelledby="tagline">
-      <div className="row intro">
-        <div>
-          <h1 id="tagline">Performance overview</h1>
-          <p>Benchmark this device and track your results over time.</p>
-        </div>
-        <div className="actions">
-          <button data-scan="">
-            <Icon name="Scan" />
-            Scan device
-          </button>
-          <button className="primary" data-start="">
-            <Icon name="Play" />
-            Run benchmark
-          </button>
-        </div>
+    <section className="feature" id="benchmark">
+      <small>Full benchmark</small>
+      <h2>SB2</h2>
+      <p>Measure six workloads in one browser benchmark.</p>
+      <button className="primary" data-start="">
+        <Icon name="Play" />
+        Run benchmark
+      </button>
+      <svg
+        id="orb"
+        viewBox="-200 -200 400 400"
+        aria-hidden="true"
+        fill="none"
+        stroke="#9dffcf"
+        strokeWidth="1.15"
+      >
+        {Array.from({ length: 72 }, (_, i) => (
+          <ellipse
+            key={i}
+            rx="185"
+            ry={(54 + 44 * Math.sin((i * Math.PI) / 36)).toFixed(2)}
+            opacity={(0.48 + i / 160).toFixed(3)}
+            transform={`rotate(${i * 2.5})`}
+          />
+        ))}
+      </svg>
+    </section>
+  );
+}
+function RecentScores() {
+  return (
+    <section id="latest-sb2">
+      <div className="row">
+        <h2>Latest SB2 score</h2>
+        <select aria-label="Recent SB2 runs" defaultValue="30" disabled>
+          {[30, 10, 5].map((n) => (
+            <option key={n} value={n}>
+              Last {n} runs
+            </option>
+          ))}
+        </select>
       </div>
-      <QuickTests />
-      <div className="dashboard">
-        <DeviceChart reference={reference} />
-        <section className="panel gauge-panel" aria-labelledby="gauge-title">
-          <div className="row">
-            <h2 id="gauge-title">Benchmark monitor</h2>
-            <button
-              id="motion-toggle"
-              aria-label="Pause animation"
-              className="icon-button"
-              hidden
-            >
-              <Icon name="Pause" />
-            </button>
-          </div>
-          <Dial />
-          <a href="#results">
-            View results <Icon name="ArrowRight" />
-          </a>
-        </section>
+      <div className="scoreline">
+        <strong className="latest-value">—</strong>
+        <b className="delta" hidden />
+      </div>
+      <p className="sub" id="trend-label">
+        Run SB2 to see your first score.
+      </p>
+      <div className="bars" aria-hidden="true" />
+      <div className="row sub">
+        <span id="trend-count">No runs yet</span>
+        <a className="more" href="#results">
+          View results <Icon name="ArrowRight" />
+        </a>
       </div>
     </section>
   );
 }
-export default function Home({ tools, dialogs, reference }) {
+function DeviceReport() {
+  return (
+    <section className="device">
+      <small>My device</small>
+      <h2>Device report</h2>
+      <p>Check your hardware and browser details privately.</p>
+      <button data-scan="">
+        <Icon name="Scan" />
+        Scan device
+      </button>
+      <svg className="layers" viewBox="0 0 300 300" aria-hidden="true">
+        <defs>
+          <linearGradient id="glass" x2="1" y2=".6">
+            <stop stopColor="#faf8ff" />
+            <stop offset=".5" stopColor="#a495fa" />
+            <stop offset="1" stopColor="#7966df" />
+          </linearGradient>
+          <g id="sheet">
+            <rect
+              x="-88"
+              y="-88"
+              width="176"
+              height="176"
+              rx="24"
+              fill="#5342ac"
+              transform="translate(6 6)"
+            />
+            <rect
+              x="-88"
+              y="-88"
+              width="176"
+              height="176"
+              rx="24"
+              fill="url(#glass)"
+              stroke="white"
+              opacity=".94"
+            />
+            {Array.from({ length: 15 }, (_, i) => (
+              <path key={i} stroke="#ffffffaa" d={`M-68 ${i * 9 - 63}h136`} />
+            ))}
+          </g>
+        </defs>
+        {[192, 155, 118, 81].map((y) => (
+          <use
+            key={y}
+            href="#sheet"
+            transform={`translate(150 ${y}) scale(1 .56) rotate(45)`}
+          />
+        ))}
+      </svg>
+    </section>
+  );
+}
+function Overview() {
+  return (
+    <section className="wrap hero deck" aria-labelledby="tagline">
+      <div className="row title">
+        <h1 id="tagline">Performance overview</h1>
+        <span className="session">
+          <i className="dot" />
+          Local session
+        </span>
+      </div>
+      <div className="grid">
+        <FullTest />
+        <RecentScores />
+        <QuickTests />
+        <DeviceReport />
+      </div>
+      <div className="row deck-foot">
+        <a href="#how">
+          <Icon name="ShieldCheck" />
+          How scoring works
+        </a>
+        <button id="motion-toggle" aria-label="Pause animation" hidden>
+          <Icon name="Pause" /> Motion
+        </button>
+      </div>
+    </section>
+  );
+}
+export default function Home({ tools, dialogs }) {
   return (
     <>
       <Head>
@@ -335,7 +263,7 @@ export default function Home({ tools, dialogs, reference }) {
       </a>
       <Header />
       <main id="main">
-        <Overview reference={reference} />
+        <Overview />
         <section className="wrap block catalog" id="benchmarks">
           <div className="suite">
             <div>
